@@ -9,6 +9,8 @@ import Login from "./pages/auth/Login";
 import SignUp from "./pages/auth/SignUp";
 import NotFound from "./pages/NotFound";
 import Categories from "./pages/marketplace/Categories";
+import SellIndex from "./pages/sell/Index";
+import CropDetail from "./pages/sell/CropDetail";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +23,8 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/marketplace" element={<Categories />} />
+          <Route path="/sell" element={<SellIndex />} />
+          <Route path="/sell/crop/:crop" element={<CropDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="*" element={<NotFound />} />
