@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShoppingCart } from 'lucide-react';
@@ -43,7 +42,7 @@ const Index = () => {
                 step: "02",
                 title: "Browse or List Products",
                 description: "Find agricultural products or create listings to sell your produce",
-                action: { text: "Explore Marketplace", link: "/marketplace" },
+                action: { text: "Start Shopping", link: "/marketplace" },
               },
               {
                 step: "03",
