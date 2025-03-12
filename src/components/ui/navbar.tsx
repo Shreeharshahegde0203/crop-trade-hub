@@ -1,0 +1,238 @@
+
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ShoppingCart, User, Menu, X, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { 
+  Sheet, 
+  SheetContent, 
+  SheetTrigger,
+  SheetClose
+} from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const Navbar = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const location = useLocation();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 10) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+  
+  const navLinks = [
+    { name: "Home", path: "/" },
+    { name: "Buy", path: "/marketplace" },
+    { name: "Sell", path: "/sell" },
+    { name: "Order Status", path: "/order-status" },
+  ];
+  
+  return (
+    <header 
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled ? "bg-white/90 backdrop-blur-md shadow-sm" : "bg-transparent"
+      }`}
+    >
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="flex h-16 md:h-20 items-center justify-between">
+          {/* Logo */}
+          <Link 
+            to="/" 
+            className="flex items-center space-x-2 hover-lift"
+          >
+            <span className="font-bold text-xl md:text-2xl text-gradient">AgriLink</span>
+          </Link>
+          
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-8">
+            {navLinks.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`text-sm font-medium transition-colors hover:text-primary ${
+                  location.pathname === link.path ? "text-primary" : "text-foreground"
+                } link-underline`}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+          
+          {/* Desktop Right Section */}
+          <div className="hidden md:flex items-center space-x-4">
+            {/* Language Selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="flex items-center">
+                  <span>EN</span>
+                  <ChevronDown className="ml-1 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem>English</DropdownMenuItem>
+                <DropdownMenuItem>हिंदी</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
+            {isAuthenticated ? (
+              <>
+                {/* Cart */}
+                <Link to="/cart">
+                  <Button variant="ghost" size="icon" className="relative">
+                    <ShoppingCart className="h-5 w-5" />
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+                      3
+                    </span>
+                  </Button>
+                </Link>
+                
+                {/* User Profile */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="rounded-full">
+                      <User className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link to="/profile">Profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/orders">My Orders</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/listings">My Listings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setIsAuthenticated(false)}>
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="outline" size="sm">
+                    Login
+                  </Button>
+                </Link>
+                <Link to="/signup">
+                  <Button size="sm">
+                    Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+          
+          {/* Mobile Menu Button */}
+          <div className="flex items-center md:hidden space-x-4">
+            {isAuthenticated && (
+              <Link to="/cart">
+                <Button variant="ghost" size="icon" className="relative">
+                  <ShoppingCart className="h-5 w-5" />
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+                    3
+                  </span>
+                </Button>
+              </Link>
+            )}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[80vw] sm:w-[350px]">
+                <div className="flex flex-col h-full">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xl text-gradient">AgriLink</span>
+                    <SheetClose asChild>
+                      <Button variant="ghost" size="icon">
+                        <X className="h-5 w-5" />
+                      </Button>
+                    </SheetClose>
+                  </div>
+                  
+                  <nav className="flex flex-col mt-8 space-y-4">
+                    {navLinks.map((link) => (
+                      <SheetClose key={link.path} asChild>
+                        <Link
+                          to={link.path}
+                          className={`py-2 text-lg font-medium transition-colors hover:text-primary ${
+                            location.pathname === link.path ? "text-primary" : "text-foreground"
+                          }`}
+                        >
+                          {link.name}
+                        </Link>
+                      </SheetClose>
+                    ))}
+                  </nav>
+                  
+                  <div className="mt-auto">
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-sm text-muted-foreground">Language</span>
+                      <div className="flex items-center space-x-2">
+                        <Button variant="ghost" size="sm" className="text-primary">EN</Button>
+                        <Button variant="ghost" size="sm">हिंदी</Button>
+                      </div>
+                    </div>
+                    
+                    {isAuthenticated ? (
+                      <div className="space-y-2">
+                        <SheetClose asChild>
+                          <Link to="/profile">
+                            <Button variant="outline" className="w-full justify-start">
+                              <User className="mr-2 h-4 w-4" />
+                              Profile
+                            </Button>
+                          </Link>
+                        </SheetClose>
+                        <Button 
+                          variant="destructive" 
+                          className="w-full"
+                          onClick={() => setIsAuthenticated(false)}
+                        >
+                          Logout
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <SheetClose asChild>
+                          <Link to="/login">
+                            <Button variant="outline" className="w-full">Login</Button>
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link to="/signup">
+                            <Button className="w-full">Sign Up</Button>
+                          </Link>
+                        </SheetClose>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default Navbar;
