@@ -10,6 +10,8 @@ import SignUp from "./pages/auth/SignUp";
 import NotFound from "./pages/NotFound";
 import Categories from "./pages/marketplace/Categories";
 import Courses from "./pages/marketplace/Courses";
+import Products from "./pages/marketplace/Products";
+import ProductDetail from "./pages/marketplace/ProductDetail";
 import SellIndex from "./pages/sell/Index";
 import CropDetail from "./pages/sell/CropDetail";
 
@@ -24,9 +26,10 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/marketplace" element={<Categories />} />
-          <Route path="/marketplace/crops" element={<Categories />} />
-          <Route path="/marketplace/machinery" element={<Categories />} />
+          <Route path="/marketplace/crops" element={<Products />} />
+          <Route path="/marketplace/machinery" element={<Products />} />
           <Route path="/marketplace/courses" element={<Courses />} />
+          <Route path="/product/:productId" element={<ProductDetail />} />
           <Route path="/sell" element={<SellIndex />} />
           <Route path="/sell/crop/:crop" element={<CropDetail />} />
           <Route path="/login" element={<Login />} />
