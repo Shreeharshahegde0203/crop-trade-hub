@@ -2,7 +2,7 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, ArrowTrendingUp, ArrowTrendingDown, AlertCircle } from "lucide-react";
+import { Check, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
 
 interface PriceStepProps {
   price: number;
@@ -45,9 +45,9 @@ const PriceStep: React.FC<PriceStepProps> = ({
               <p className="text-xs text-muted-foreground mb-1">Weekly Trend</p>
               <div className={`flex items-center ${isUptrend ? 'text-green-500' : 'text-red-500'}`}>
                 {isUptrend ? (
-                  <ArrowTrendingUp className="h-4 w-4 mr-1" />
+                  <TrendingUp className="h-4 w-4 mr-1" />
                 ) : (
-                  <ArrowTrendingDown className="h-4 w-4 mr-1" />
+                  <TrendingDown className="h-4 w-4 mr-1" />
                 )}
                 <span className="font-medium text-sm">
                   {Math.abs(weeklyChange).toFixed(1)}% {priceStatus}
