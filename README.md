@@ -1,4 +1,4 @@
-# Welcome to your Lovable project
+# Welcome to your  project
 
 ## Project info
 
@@ -8,11 +8,11 @@
 
 There are several ways of editing your application.
 
-**Use Lovable**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/21e938d7-5570-4abd-8654-1c381a96e187) and start prompting.
 
-Changes made via Lovable will be committed automatically to this repo.
+Simply visit the (https://lovable.dev/projects/21e938d7-5570-4abd-8654-1c381a96e187) and start prompting.
+
+
 
 **Use your preferred IDE**
 
@@ -62,7 +62,7 @@ This project is built with .
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/21e938d7-5570-4abd-8654-1c381a96e187) and click on Share -> Publish.
+Simply open(https://lovable.dev/projects/21e938d7-5570-4abd-8654-1c381a96e187) and click on Share -> Publish.
 
 ## I want to use a custom domain - is that possible?
 
