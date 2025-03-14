@@ -12,9 +12,13 @@ import { CartSidebar } from '@/components/cart/cart-sidebar';
 const Index = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   
+  const handleCartOpen = () => {
+    setIsCartOpen(true);
+  };
+  
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      <Navbar onCartClick={handleCartOpen} />
       
       <Hero />
       
@@ -86,13 +90,13 @@ const Index = () => {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/marketplace">
-                <Button size="lg" variant="secondary" className="group">
+                <Button size="lg" variant="secondary" className="group w-full sm:w-auto">
                   Start Buying
                   <ShoppingCart className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
               <Link to="/sell">
-                <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10">
+                <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10 w-full sm:w-auto">
                   Start Selling
                 </Button>
               </Link>

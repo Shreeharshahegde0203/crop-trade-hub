@@ -20,7 +20,7 @@ const categories: CategoryProps[] = [
   {
     title: "Crops",
     description: "Fresh produce directly from farmers",
-    image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+    image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     link: "/marketplace/crops",
     count: 156,
     icon: <Wheat className="h-6 w-6" />,
@@ -34,7 +34,7 @@ const categories: CategoryProps[] = [
   {
     title: "Machinery",
     description: "Agricultural equipment and tools",
-    image: "https://images.unsplash.com/photo-1602618135005-165bc6b7e847?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+    image: "https://images.unsplash.com/photo-1602618135005-165bc6b7e847?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     link: "/marketplace/machinery",
     count: 89,
     icon: <Tractor className="h-6 w-6" />,
@@ -48,7 +48,7 @@ const categories: CategoryProps[] = [
   {
     title: "Courses",
     description: "Learn modern farming techniques",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+    image: "https://images.unsplash.com/photo-1606761568499-6d2451b23c66?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     link: "/marketplace/courses",
     count: 24,
     icon: <BookOpen className="h-6 w-6" />,

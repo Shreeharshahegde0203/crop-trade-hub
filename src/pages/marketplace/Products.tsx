@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
@@ -9,6 +9,15 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+// Mock user data to determine if logged in
+const userData = {
+  isLoggedIn: true,
+  savedLocation: {
+    city: "New Delhi",
+    pincode: "110001"
+  }
+};
+
 // Mock data for crop products
 const cropProducts: ProductProps[] = [
   {
@@ -16,7 +25,7 @@ const cropProducts: ProductProps[] = [
     name: "Premium Wheat",
     price: 32,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1567011345516-38d7d8a8b99a",
+    image: "https://images.unsplash.com/photo-1567011345516-38d7d8a8b99a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Wheat",
     location: "Punjab",
     available: 5000,
@@ -27,7 +36,7 @@ const cropProducts: ProductProps[] = [
     name: "Basmati Rice",
     price: 45,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6",
+    image: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Rice",
     location: "Haryana",
     available: 3000,
@@ -38,7 +47,7 @@ const cropProducts: ProductProps[] = [
     name: "Yellow Corn",
     price: 24,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076",
+    image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Maize",
     location: "Karnataka",
     available: 8000,
@@ -49,7 +58,7 @@ const cropProducts: ProductProps[] = [
     name: "Fresh Sugarcane",
     price: 18,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1598194152354-f1b34096d693",
+    image: "https://images.unsplash.com/photo-1598194152354-f1b34096d693?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Sugarcane",
     location: "Uttar Pradesh",
     available: 10000,
@@ -60,7 +69,7 @@ const cropProducts: ProductProps[] = [
     name: "Raw Cotton",
     price: 60,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1504823601969-910f9e335d3e",
+    image: "https://images.unsplash.com/photo-1504823601969-910f9e335d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Cotton",
     location: "Gujarat",
     available: 2000,
@@ -71,7 +80,7 @@ const cropProducts: ProductProps[] = [
     name: "Organic Lentils",
     price: 85,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1515543904379-3d757abe5d6f",
+    image: "https://images.unsplash.com/photo-1515543904379-3d757abe5d6f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Pulses",
     location: "Madhya Pradesh",
     available: 1500,
@@ -82,7 +91,7 @@ const cropProducts: ProductProps[] = [
     name: "Premium Barley",
     price: 28,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6962fb",
+    image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6962fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Barley",
     location: "Rajasthan",
     available: 3500,
@@ -93,7 +102,7 @@ const cropProducts: ProductProps[] = [
     name: "Organic Bajra",
     price: 35,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1603184016718-711bd1c88ce6",
+    image: "https://images.unsplash.com/photo-1603184016718-711bd1c88ce6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Millets",
     location: "Gujarat",
     available: 2800,
@@ -104,7 +113,7 @@ const cropProducts: ProductProps[] = [
     name: "Fresh Groundnuts",
     price: 72,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1567893912433-f6db1de625ac",
+    image: "https://images.unsplash.com/photo-1567893912433-f6db1de625ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Groundnut",
     location: "Andhra Pradesh",
     available: 1200,
@@ -115,7 +124,7 @@ const cropProducts: ProductProps[] = [
     name: "Organic Soybeans",
     price: 40,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1559062267-5cf43d6b6b1a",
+    image: "https://images.unsplash.com/photo-1559062267-5cf43d6b6b1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Soybean",
     location: "Maharashtra",
     available: 4000,
@@ -126,7 +135,7 @@ const cropProducts: ProductProps[] = [
     name: "Fresh Tomatoes",
     price: 25,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa48c",
+    image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa48c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Vegetables",
     location: "Karnataka",
     available: 500,
@@ -137,7 +146,7 @@ const cropProducts: ProductProps[] = [
     name: "Red Onions",
     price: 22,
     unit: "kg",
-    image: "https://images.unsplash.com/photo-1508747703725-719777637510",
+    image: "https://images.unsplash.com/photo-1508747703725-719777637510?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Vegetables",
     location: "Maharashtra",
     available: 2000,
@@ -145,14 +154,14 @@ const cropProducts: ProductProps[] = [
   }
 ];
 
-// Mock data for machinery products
+// Mock data for machinery products with appropriate machinery images
 const machineryProducts: ProductProps[] = [
   {
     id: "tractor-1",
     name: "45HP Tractor",
     price: 550000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1602618135005-165bc6b7e847",
+    image: "https://images.unsplash.com/photo-1602618135005-165bc6b7e847?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Tractor",
     location: "Punjab",
     available: 5,
@@ -163,7 +172,7 @@ const machineryProducts: ProductProps[] = [
     name: "Heavy Duty Rotavator",
     price: 90000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1580674285054-bed31e145f59",
+    image: "https://images.unsplash.com/photo-1580674285054-bed31e145f59?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Rotavator",
     location: "Haryana",
     available: 8,
@@ -174,7 +183,7 @@ const machineryProducts: ProductProps[] = [
     name: "Multi-Crop Seed Drill",
     price: 65000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1590682680695-43b964a3ae17",
+    image: "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Seed Drill",
     location: "Uttar Pradesh",
     available: 12,
@@ -185,7 +194,7 @@ const machineryProducts: ProductProps[] = [
     name: "15HP Power Tiller",
     price: 75000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1566024136685-0ecb1a0ffcac",
+    image: "https://images.unsplash.com/photo-1592805144716-111909b8be39?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Power Tiller",
     location: "Karnataka",
     available: 7,
@@ -196,7 +205,7 @@ const machineryProducts: ProductProps[] = [
     name: "Combine Harvester",
     price: 1200000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1589321599763-a197310bfbd4",
+    image: "https://images.unsplash.com/photo-1589321599763-a197310bfbd4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Harvester",
     location: "Punjab",
     available: 3,
@@ -207,7 +216,7 @@ const machineryProducts: ProductProps[] = [
     name: "Boom Sprayer",
     price: 45000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1627247522276-6a17cdc5c899",
+    image: "https://images.unsplash.com/photo-1520052203542-d3095f1b6cf0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Sprayer",
     location: "Gujarat",
     available: 15,
@@ -218,7 +227,7 @@ const machineryProducts: ProductProps[] = [
     name: "Multi-Crop Thresher",
     price: 55000,
     unit: "unit",
-    image: "https://images.unsplash.com/photo-1600880292089-90a7e086ee0c",
+    image: "https://images.unsplash.com/photo-1605000797499-95a51c5269ae?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Thresher",
     location: "Madhya Pradesh",
     available: 9,
@@ -229,7 +238,7 @@ const machineryProducts: ProductProps[] = [
     name: "Drip Irrigation System",
     price: 35000,
     unit: "set",
-    image: "https://images.unsplash.com/photo-1622383563227-04401ab4e5ea",
+    image: "https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     category: "Irrigation",
     location: "Maharashtra",
     available: 20,
@@ -239,10 +248,10 @@ const machineryProducts: ProductProps[] = [
 
 const Products = () => {
   const location = useLocation();
-  const [pincode, setPincode] = useState("");
-  const [city, setCity] = useState("");
+  const [pincode, setPincode] = useState<string>(userData.isLoggedIn ? userData.savedLocation.pincode : "");
+  const [city, setCity] = useState<string>(userData.isLoggedIn ? userData.savedLocation.city : "");
   const [searchQuery, setSearchQuery] = useState("");
-  const [pincodeSubmitted, setPincodeSubmitted] = useState(false);
+  const [pincodeSubmitted, setPincodeSubmitted] = useState(userData.isLoggedIn);
   
   // Determine which products to show based on the current URL
   const isCrops = location.pathname.includes("crops");
@@ -274,6 +283,13 @@ const Products = () => {
     }
     setPincodeSubmitted(true);
   };
+  
+  // Use effect to set location automatically if user is logged in
+  useEffect(() => {
+    if (userData.isLoggedIn && !pincodeSubmitted) {
+      setPincodeSubmitted(true);
+    }
+  }, []);
   
   return (
     <div className="min-h-screen flex flex-col">
