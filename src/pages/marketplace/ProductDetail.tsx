@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
@@ -86,6 +85,14 @@ const products: ProductProps[] = [
   }
 ];
 
+// Mock user data with saved address
+const userData = {
+  isLoggedIn: true,
+  savedAddress: "123 Farmer Colony, Sector 5",
+  pincode: "110001",
+  phone: "9876543210"
+};
+
 const ProductDetail = () => {
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
@@ -95,9 +102,9 @@ const ProductDetail = () => {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showBuyForm, setShowBuyForm] = useState(false);
   const [formData, setFormData] = useState({
-    address: "",
-    pincode: "",
-    phone: "",
+    address: userData.isLoggedIn ? userData.savedAddress : "",
+    pincode: userData.isLoggedIn ? userData.pincode : "",
+    phone: userData.isLoggedIn ? userData.phone : "",
     paymentMethod: "cod" // Default payment method
   });
   
@@ -418,7 +425,12 @@ const ProductDetail = () => {
                       value={formData.address} 
                       onChange={handleInputChange} 
                       placeholder="Enter your full address" 
+                      readOnly={userData.isLoggedIn}
+                      className={userData.isLoggedIn ? "bg-muted" : ""}
                     />
+                    {userData.isLoggedIn && (
+                      <p className="text-xs text-muted-foreground mt-1">Using your saved address</p>
+                    )}
                   </div>
                   
                   <div>
@@ -428,6 +440,8 @@ const ProductDetail = () => {
                       value={formData.pincode} 
                       onChange={handleInputChange} 
                       placeholder="Enter pincode" 
+                      readOnly={userData.isLoggedIn}
+                      className={userData.isLoggedIn ? "bg-muted" : ""}
                     />
                   </div>
                   
@@ -438,6 +452,8 @@ const ProductDetail = () => {
                       value={formData.phone} 
                       onChange={handleInputChange} 
                       placeholder="Enter phone number" 
+                      readOnly={userData.isLoggedIn}
+                      className={userData.isLoggedIn ? "bg-muted" : ""}
                     />
                   </div>
                   

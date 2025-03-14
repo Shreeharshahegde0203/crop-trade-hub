@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { ArrowRight, Leaf, Truck, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,18 +60,18 @@ const Hero = () => {
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link to="/marketplace">
-              <Button size="lg" className="group">
+              <Button size="lg" className="group w-full">
                 Start Buying
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
             <Link to="/sell">
               <Button 
-                size="lg" 
-                variant="outline" 
-                className="text-white bg-primary/40 border-white hover:bg-white/20 hover:text-white shadow-md"
+                size="lg"
+                className="group w-full"
               >
                 Start Selling
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
           </div>
