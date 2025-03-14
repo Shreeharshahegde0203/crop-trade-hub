@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 
 // Import utility functions and components
-import { cropNames, fetchPriceByLocation, getCropImageUrl } from "@/utils/cropUtils";
+import { cropNames, fetchPriceByLocation, getCropImageUrl, checkMinimumQuantity, getMinimumQuantity } from "@/utils/cropUtils";
 import LocationStep from "@/components/sell/LocationStep";
 import PriceStep from "@/components/sell/PriceStep";
 import DetailsStep from "@/components/sell/DetailsStep";
@@ -35,6 +35,14 @@ const CropDetail = () => {
   
   const displayName = crop ? cropNames[crop] || crop : "Crop";
   const cropImageUrl = getCropImageUrl(crop);
+  const minQuantity = crop ? getMinimumQuantity(crop) : 30;
+  
+  // Set initial minimum quantity
+  useEffect(() => {
+    if (crop) {
+      setQuantity(minQuantity.toString());
+    }
+  }, [crop, minQuantity]);
   
   const handleCheckPrice = async () => {
     if (!pincode || !city) {
@@ -81,6 +89,17 @@ const CropDetail = () => {
       return;
     }
     
+    const quantityNum = Number(quantity);
+    
+    if (crop && !checkMinimumQuantity(crop, quantityNum)) {
+      toast({
+        title: "Minimum Quantity Required",
+        description: `Minimum order quantity for ${displayName} is ${minQuantity}kg`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setStep(4);
   };
   
@@ -115,7 +134,7 @@ const CropDetail = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="mb-8 text-center">
-              <h1 className="text-3xl font-bold tracking-tight mb-2">
+              <h1 className="text-3xl font-bold tracking-tight mb-2 text-black">
                 Sell {displayName}
               </h1>
               <p className="text-muted-foreground">
@@ -168,6 +187,7 @@ const CropDetail = () => {
                   setDeliveryMethod={setDeliveryMethod}
                   handleQuantitySubmit={handleQuantitySubmit}
                   price={price}
+                  crop={crop || ""}
                 />
               )}
               

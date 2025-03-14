@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ShoppingCart, User, Menu, X, ChevronDown } from "lucide-react";
+import { ShoppingCart, User, Menu, X, ChevronDown, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
   Sheet, 
@@ -13,13 +13,24 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(true); // Set to true for demo purposes
+  
+  // Mock user data - in a real app, this would come from a context or hook
+  const user = {
+    name: "Raj Patel",
+    email: "raj.patel@example.com",
+    avatar: "",
+    initials: "RP",
+  };
   
   useEffect(() => {
     const handleScroll = () => {
@@ -64,7 +75,7 @@ const Navbar = () => {
                 key={link.path}
                 to={link.path}
                 className={`text-sm font-medium transition-colors hover:text-primary ${
-                  location.pathname === link.path ? "text-primary" : "text-foreground"
+                  location.pathname === link.path ? "text-primary" : "text-black"
                 } link-underline`}
               >
                 {link.name}
@@ -77,7 +88,7 @@ const Navbar = () => {
             {/* Language Selector */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="flex items-center">
+                <Button variant="ghost" size="sm" className="flex items-center text-black">
                   <span>EN</span>
                   <ChevronDown className="ml-1 h-4 w-4" />
                 </Button>
@@ -92,7 +103,7 @@ const Navbar = () => {
               <>
                 {/* Cart */}
                 <Link to="/cart">
-                  <Button variant="ghost" size="icon" className="relative">
+                  <Button variant="ghost" size="icon" className="relative text-black">
                     <ShoppingCart className="h-5 w-5" />
                     <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
                       3
@@ -100,23 +111,45 @@ const Navbar = () => {
                   </Button>
                 </Link>
                 
-                {/* User Profile */}
+                {/* You Button / User Profile */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="rounded-full">
-                      <User className="h-5 w-5" />
+                    <Button variant="outline" size="sm" className="flex items-center gap-2">
+                      <span>You</span>
+                      <Avatar className="h-6 w-6">
+                        <AvatarImage src={user.avatar} alt={user.name} />
+                        <AvatarFallback>{user.initials}</AvatarFallback>
+                      </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user.name}</p>
+                        <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/profile">Profile</Link>
+                      <Link to="/profile" className="cursor-pointer">Profile Information</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/orders">My Orders</Link>
+                      <Link to="/addresses" className="cursor-pointer">Saved Addresses</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/listings">My Listings</Link>
+                      <Link to="/orders" className="cursor-pointer">Order History</Link>
                     </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/listings" className="cursor-pointer">My Listings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to="/settings" className="cursor-pointer">
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings & Preferences</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => setIsAuthenticated(false)}>
                       Logout
                     </DropdownMenuItem>
@@ -142,14 +175,24 @@ const Navbar = () => {
           {/* Mobile Menu Button */}
           <div className="flex items-center md:hidden space-x-4">
             {isAuthenticated && (
-              <Link to="/cart">
-                <Button variant="ghost" size="icon" className="relative">
-                  <ShoppingCart className="h-5 w-5" />
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
-                    3
-                  </span>
-                </Button>
-              </Link>
+              <>
+                <Link to="/cart">
+                  <Button variant="ghost" size="icon" className="relative">
+                    <ShoppingCart className="h-5 w-5" />
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+                      3
+                    </span>
+                  </Button>
+                </Link>
+                <Link to="/profile">
+                  <Button variant="ghost" size="icon" className="relative">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={user.avatar} alt={user.name} />
+                      <AvatarFallback>{user.initials}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </Link>
+              </>
             )}
             <Sheet>
               <SheetTrigger asChild>
@@ -167,6 +210,19 @@ const Navbar = () => {
                       </Button>
                     </SheetClose>
                   </div>
+                  
+                  {isAuthenticated && (
+                    <div className="flex items-center space-x-4 mt-6 p-4 bg-muted rounded-lg">
+                      <Avatar>
+                        <AvatarImage src={user.avatar} alt={user.name} />
+                        <AvatarFallback>{user.initials}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-sm font-medium">{user.name}</p>
+                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                      </div>
+                    </div>
+                  )}
                   
                   <nav className="flex flex-col mt-8 space-y-4">
                     {navLinks.map((link) => (

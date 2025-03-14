@@ -1,10 +1,11 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Info } from "lucide-react";
+import { getMinimumQuantity } from "@/utils/cropUtils";
 
 interface DetailsStepProps {
   acceptMarketPrice: boolean;
@@ -20,6 +21,7 @@ interface DetailsStepProps {
   setDeliveryMethod: (value: string) => void;
   handleQuantitySubmit: () => void;
   price: number | null;
+  crop: string;
 }
 
 const DetailsStep: React.FC<DetailsStepProps> = ({
@@ -35,8 +37,18 @@ const DetailsStep: React.FC<DetailsStepProps> = ({
   deliveryMethod,
   setDeliveryMethod,
   handleQuantitySubmit,
-  price
+  price,
+  crop
 }) => {
+  const minQuantity = getMinimumQuantity(crop);
+  
+  useEffect(() => {
+    // Set initial quantity to minimum if empty
+    if (!quantity) {
+      setQuantity(minQuantity.toString());
+    }
+  }, [minQuantity, quantity, setQuantity]);
+
   return (
     <>
       <CardHeader>
@@ -70,10 +82,15 @@ const DetailsStep: React.FC<DetailsStepProps> = ({
           <Input
             id="quantity"
             type="number"
-            placeholder="Enter the quantity in kg"
+            placeholder={`Enter the quantity in kg (min: ${minQuantity}kg)`}
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
+            min={minQuantity}
           />
+          <p className="text-blue-600 text-sm flex items-center">
+            <Info className="h-4 w-4 mr-1" />
+            Minimum order quantity: {minQuantity}kg
+          </p>
         </div>
         
         <div className="space-y-2">
