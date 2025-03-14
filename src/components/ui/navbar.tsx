@@ -74,8 +74,8 @@ const Navbar = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  location.pathname === link.path ? "text-primary" : "text-black"
+                className={`text-sm font-medium transition-colors hover:text-primary text-black ${
+                  location.pathname === link.path ? "text-primary" : ""
                 } link-underline`}
               >
                 {link.name}
@@ -122,7 +122,7 @@ const Navbar = () => {
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel className="font-normal">
                       <div className="flex flex-col space-y-1">
                         <p className="text-sm font-medium leading-none">{user.name}</p>
@@ -131,20 +131,20 @@ const Navbar = () => {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/profile" className="cursor-pointer">Profile Information</Link>
+                      <Link to="/profile" className="cursor-pointer w-full">Profile Information</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/addresses" className="cursor-pointer">Saved Addresses</Link>
+                      <Link to="/addresses" className="cursor-pointer w-full">Saved Addresses</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/orders" className="cursor-pointer">Order History</Link>
+                      <Link to="/orders" className="cursor-pointer w-full">Order History</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/listings" className="cursor-pointer">My Listings</Link>
+                      <Link to="/listings" className="cursor-pointer w-full">My Listings</Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/settings" className="cursor-pointer">
+                      <Link to="/settings" className="cursor-pointer w-full">
                         <Settings className="mr-2 h-4 w-4" />
                         <span>Settings & Preferences</span>
                       </Link>
@@ -237,6 +237,19 @@ const Navbar = () => {
                         </Link>
                       </SheetClose>
                     ))}
+                    
+                    {isAuthenticated && (
+                      <SheetClose asChild>
+                        <Link
+                          to="/orders"
+                          className={`py-2 text-lg font-medium transition-colors hover:text-primary ${
+                            location.pathname === "/orders" ? "text-primary" : "text-foreground"
+                          }`}
+                        >
+                          Orders
+                        </Link>
+                      </SheetClose>
+                    )}
                   </nav>
                   
                   <div className="mt-auto">

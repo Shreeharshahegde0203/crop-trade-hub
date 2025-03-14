@@ -11,7 +11,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 
-type OrderStatus = 'processing' | 'packed' | 'shipped' | 'out_for_delivery' | 'delivered';
+export type OrderStatus = 'processing' | 'packed' | 'shipped' | 'out_for_delivery' | 'delivered';
 
 interface OrderStatusConfig {
   icon: React.ElementType;

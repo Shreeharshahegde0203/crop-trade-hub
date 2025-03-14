@@ -15,6 +15,8 @@ import ProductDetail from "./pages/marketplace/ProductDetail";
 import SellIndex from "./pages/sell/Index";
 import CropDetail from "./pages/sell/CropDetail";
 import OrderStatus from "./pages/OrderStatus";
+import Orders from "./pages/user/Orders";
+import Settings from "./pages/user/Settings";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +37,8 @@ const App = () => (
           <Route path="/sell/crop/:crop" element={<CropDetail />} />
           <Route path="/order-status/:orderId" element={<OrderStatus />} />
           <Route path="/order-status" element={<OrderStatus />} />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="*" element={<NotFound />} />
