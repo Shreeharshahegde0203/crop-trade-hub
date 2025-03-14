@@ -3,7 +3,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Navbar from '@/components/ui/navbar';
 import Footer from '@/components/ui/footer';
-import OrderStatusIndicator from '@/components/order/OrderStatusIndicator';
+import OrderStatusIndicator, { OrderStatus } from '@/components/order/OrderStatusIndicator';
 import { format, addDays, subDays } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ const fetchOrders = async () => {
     {
       id: 'ORD87654321',
       date: subDays(today, 2).toISOString(),
-      status: 'shipped',
+      status: 'shipped' as OrderStatus,
       items: [
         { 
           id: '1', 
@@ -48,7 +48,7 @@ const fetchOrders = async () => {
     {
       id: 'ORD76543210',
       date: subDays(today, 5).toISOString(),
-      status: 'delivered',
+      status: 'delivered' as OrderStatus,
       items: [
         { 
           id: '2', 
@@ -71,7 +71,7 @@ const fetchOrders = async () => {
     {
       id: 'ORD65432109',
       date: subDays(today, 10).toISOString(),
-      status: 'delivered',
+      status: 'delivered' as OrderStatus,
       items: [
         { 
           id: '4', 
