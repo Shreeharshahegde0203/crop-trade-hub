@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lock, Mail, Phone, User, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 interface AuthFormProps {
   type: "login" | "signup";
@@ -30,8 +31,22 @@ export const AuthForm = ({ type }: AuthFormProps) => {
     phone: "",
     otp: "",
     otpSent: false,
+    isResending: false,
+    otpError: "",
     name: type === "signup" ? "" : undefined,
   });
+
+  // Mock OTP for demo purposes (in a real app, this would be handled securely on the backend)
+  const [mockOTP, setMockOTP] = useState("");
+  
+  useEffect(() => {
+    // Generate a random 6-digit OTP for demo purposes
+    const generateOTP = () => {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    };
+    
+    setMockOTP(generateOTP());
+  }, [phoneAuth.otpSent]);
   
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,19 +85,49 @@ export const AuthForm = ({ type }: AuthFormProps) => {
         return;
       }
       
+      // Validate phone number format
+      const phoneRegex = /^[0-9]{10}$/;
+      if (!phoneRegex.test(phoneAuth.phone)) {
+        toast({
+          title: "Invalid phone number",
+          description: "Please enter a valid 10-digit phone number.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
       // Simulate sending OTP
       toast({
         title: "OTP sent",
-        description: `A verification code has been sent to ${phoneAuth.phone}`,
+        description: `A verification code has been sent to ${phoneAuth.phone}. For demo, use: ${mockOTP}`,
       });
       
-      setPhoneAuth((prev) => ({ ...prev, otpSent: true }));
+      setPhoneAuth((prev) => ({ ...prev, otpSent: true, otpError: "" }));
+      
+      // In a real app, you would call an API to send the OTP
+      console.log("OTP generated for testing:", mockOTP);
+      
     } else {
       // Validation for verifying OTP
       if (!phoneAuth.otp) {
         toast({
           title: "OTP required",
           description: "Please enter the verification code.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Check if OTP matches (in a real app, this would be verified on the backend)
+      if (phoneAuth.otp !== mockOTP) {
+        setPhoneAuth((prev) => ({ 
+          ...prev, 
+          otpError: "Invalid verification code. Please try again." 
+        }));
+        
+        toast({
+          title: "Invalid OTP",
+          description: "The verification code you entered is incorrect.",
           variant: "destructive",
         });
         return;
@@ -97,6 +142,25 @@ export const AuthForm = ({ type }: AuthFormProps) => {
       // Redirect to homepage after successful authentication
       navigate("/");
     }
+  };
+
+  const handleResendOTP = () => {
+    setPhoneAuth((prev) => ({ ...prev, isResending: true }));
+    
+    // Generate a new OTP
+    const newOTP = Math.floor(100000 + Math.random() * 900000).toString();
+    setMockOTP(newOTP);
+    
+    // Simulate OTP resend delay
+    setTimeout(() => {
+      toast({
+        title: "OTP resent",
+        description: `A new verification code has been sent to ${phoneAuth.phone}. For demo, use: ${newOTP}`,
+      });
+      
+      setPhoneAuth((prev) => ({ ...prev, isResending: false, otpError: "" }));
+      console.log("New OTP generated for testing:", newOTP);
+    }, 1000);
   };
   
   return (
@@ -230,45 +294,55 @@ export const AuthForm = ({ type }: AuthFormProps) => {
                     <Input
                       id="phone"
                       type="tel"
-                      placeholder="+91 98765 43210"
+                      placeholder="10 digit number"
                       className="pl-10"
                       value={phoneAuth.phone}
                       onChange={(e) =>
-                        setPhoneAuth({ ...phoneAuth, phone: e.target.value })
+                        setPhoneAuth({ ...phoneAuth, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })
                       }
                     />
                   </div>
+                  <p className="text-xs text-muted-foreground">Enter a 10-digit number without spaces or country code</p>
                 </div>
               </>
             )}
             
             {phoneAuth.otpSent && (
-              <div className="space-y-2">
+              <div className="space-y-4">
                 <Label htmlFor="otp">Verification Code</Label>
-                <Input
-                  id="otp"
-                  placeholder="Enter 6-digit code"
-                  className="text-center text-lg tracking-widest"
+                <InputOTP
                   maxLength={6}
                   value={phoneAuth.otp}
-                  onChange={(e) =>
-                    setPhoneAuth({ ...phoneAuth, otp: e.target.value })
-                  }
-                />
+                  onChange={(value) => setPhoneAuth({ ...phoneAuth, otp: value })}
+                >
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
+                
+                {phoneAuth.otpError && (
+                  <p className="text-sm text-destructive">{phoneAuth.otpError}</p>
+                )}
+                
                 <p className="text-sm text-muted-foreground mt-2">
                   Code sent to {phoneAuth.phone}.{" "}
                   <button
                     type="button"
-                    className="text-primary hover:underline"
-                    onClick={() => {
-                      toast({
-                        title: "OTP resent",
-                        description: `A new verification code has been sent to ${phoneAuth.phone}`,
-                      });
-                    }}
+                    className="text-primary hover:underline disabled:text-muted-foreground"
+                    onClick={handleResendOTP}
+                    disabled={phoneAuth.isResending}
                   >
-                    Resend
+                    {phoneAuth.isResending ? "Sending..." : "Resend"}
                   </button>
+                </p>
+                
+                <p className="text-xs text-muted-foreground">
+                  For demo purposes, the OTP is: <span className="font-mono bg-muted px-1 rounded">{mockOTP}</span>
                 </p>
               </div>
             )}
@@ -287,7 +361,7 @@ export const AuthForm = ({ type }: AuthFormProps) => {
                 variant="outline"
                 className="w-full"
                 onClick={() =>
-                  setPhoneAuth((prev) => ({ ...prev, otpSent: false }))
+                  setPhoneAuth((prev) => ({ ...prev, otpSent: false, otp: "", otpError: "" }))
                 }
               >
                 Back

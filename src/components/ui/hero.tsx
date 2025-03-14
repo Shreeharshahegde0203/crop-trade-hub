@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { ArrowRight, Leaf, Truck, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -66,7 +65,11 @@ const Hero = () => {
               </Button>
             </Link>
             <Link to="/sell">
-              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="text-white bg-primary/40 border-white hover:bg-white/20 hover:text-white shadow-md"
+              >
                 Start Selling
               </Button>
             </Link>
