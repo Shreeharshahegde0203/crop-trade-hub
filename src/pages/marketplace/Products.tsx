@@ -12,7 +12,12 @@ import {
   Filter, 
   SlidersHorizontal, 
   ArrowUpDown,
-  ChevronDown
+  ChevronDown,
+  Star,
+  Store,
+  Calendar,
+  Heart,
+  ShoppingCart
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -918,4 +923,3 @@ const Products = () => {
 };
 
 export default Products;
-
