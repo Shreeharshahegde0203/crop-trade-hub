@@ -21,6 +21,7 @@ export interface ProductProps {
 
 export const ProductCard = ({ product }: { product: ProductProps }) => {
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const { toast } = useToast();
   
   const addToCart = (e: React.MouseEvent) => {
@@ -46,15 +47,20 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
     });
   };
   
+  const handleImageError = () => {
+    setImageError(true);
+  };
+  
   return (
     <Link to={`/product/${product.id}`}>
       <Card className="overflow-hidden hover-lift group h-full flex flex-col">
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           <img
-            src={product.image}
+            src={imageError ? 'https://via.placeholder.com/400x300?text=Product+Image' : product.image}
             alt={product.name}
             className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
+            onError={handleImageError}
           />
           <div className="absolute top-3 right-3 flex flex-col gap-2">
             <Button

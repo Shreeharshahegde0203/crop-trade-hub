@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -104,8 +104,13 @@ const Index = () => {
                 <ShoppingCart className="ml-2 h-4 w-4" />
               </Button>
               <Link to="/sell">
-                <Button size="lg" variant="secondary" className="text-white bg-primary border-white hover:bg-white/10 w-full sm:w-auto">
+                <Button 
+                  size="lg" 
+                  variant="secondary" 
+                  className="group w-full sm:w-auto"
+                >
                   Start Selling
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
             </div>

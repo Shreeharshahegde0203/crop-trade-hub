@@ -24,7 +24,7 @@ const Marketplace = () => {
     {
       id: 'machinery',
       title: 'Farm Machinery',
-      image: 'https://images.unsplash.com/photo-1569391915791-84121c21b4a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
+      image: 'https://images.unsplash.com/photo-1486944936280-f152c82ac151?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
       description: 'Find equipment for modern farming needs',
       path: '/marketplace/machinery'
     },
@@ -76,7 +76,7 @@ const Marketplace = () => {
                           loading="lazy"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
-                            target.src = 'https://via.placeholder.com/400x240?text=Image+Not+Available';
+                            target.src = 'https://via.placeholder.com/400x240?text=Agricultural+Image';
                           }}
                         />
                       </div>

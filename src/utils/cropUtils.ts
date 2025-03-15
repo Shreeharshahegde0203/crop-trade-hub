@@ -110,7 +110,7 @@ export const cropCategories: { [key: string]: string } = {
 // Minimum order quantities
 export const minimumOrderQuantities = {
   vegetable: 30, // 30 kg minimum for vegetables
-  longterm: 75, // 75 kg minimum for long-term crops
+  longterm: 100, // Changed from 75 to 100 kg (1 quintal) minimum for long-term crops
 };
 
 // Mock function to simulate API call in real implementation

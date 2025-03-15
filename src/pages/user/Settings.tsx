@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
 import Navbar from '@/components/ui/navbar';
 import Footer from '@/components/ui/footer';
 import { useToast } from '@/hooks/use-toast';
@@ -18,12 +19,41 @@ import {
   Upload
 } from 'lucide-react';
 
+// Simulate localStorage for persistency
+const saveUserToStorage = (user: any) => {
+  try {
+    localStorage.setItem('agrilink_user', JSON.stringify(user));
+  } catch (error) {
+    console.error('Error saving user to localStorage:', error);
+  }
+};
+
+const getUserFromStorage = () => {
+  try {
+    const savedUser = localStorage.getItem('agrilink_user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch (error) {
+    console.error('Error getting user from localStorage:', error);
+    return null;
+  }
+};
+
 const uploadImage = (file: File): Promise<string> => {
   return new Promise((resolve) => {
-    setTimeout(() => {
-      const url = URL.createObjectURL(file);
-      resolve(url);
-    }, 1000);
+    // Creating a FileReader to handle the file
+    const reader = new FileReader();
+    
+    // Setting up the FileReader onload event
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setTimeout(() => {
+          resolve(reader.result);
+        }, 1000);
+      }
+    };
+    
+    // Reading the file as a Data URL
+    reader.readAsDataURL(file);
   });
 };
 
@@ -32,21 +62,30 @@ const Settings = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isImageUploading, setIsImageUploading] = useState(false);
   
-  const [user, setUser] = useState({
-    name: "Raj Patel",
-    email: "raj.patel@example.com",
-    phone: "+91 98765 43210",
-    avatar: "",
-    initials: "RP",
-    language: "english",
-    notifications: {
-      email: true,
-      sms: true,
-      app: false,
-      orderUpdates: true,
-      marketingUpdates: false,
-    }
+  // Initialize user state from localStorage if available
+  const [user, setUser] = useState(() => {
+    const savedUser = getUserFromStorage();
+    return savedUser || {
+      name: "Raj Patel",
+      email: "raj.patel@example.com",
+      phone: "+91 98765 43210",
+      avatar: "",
+      initials: "RP",
+      language: "english",
+      notifications: {
+        email: true,
+        sms: true,
+        app: false,
+        orderUpdates: true,
+        marketingUpdates: false,
+      }
+    };
   });
+  
+  // Save user to localStorage whenever it changes
+  useEffect(() => {
+    saveUserToStorage(user);
+  }, [user]);
   
   const handleProfileUpdate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,10 +126,10 @@ const Settings = () => {
     if (!files || files.length === 0) return;
     
     const file = files[0];
-    if (file.size > 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) { // Increased max size to 5MB
       toast({
         title: "File too large",
-        description: "Please select an image under 1MB",
+        description: "Please select an image under 5MB",
         variant: "destructive"
       });
       return;
@@ -195,7 +234,7 @@ const Settings = () => {
                           disabled={isImageUploading}
                         />
                         <p className="text-xs text-muted-foreground mt-1">
-                          JPG, PNG or GIF. 1MB max.
+                          JPG, PNG or GIF. 5MB max.
                         </p>
                       </div>
                     </div>
