@@ -39,7 +39,7 @@ const getUserFromStorage = () => {
 };
 
 const uploadImage = (file: File): Promise<string> => {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     // Creating a FileReader to handle the file
     const reader = new FileReader();
     
@@ -49,7 +49,13 @@ const uploadImage = (file: File): Promise<string> => {
         setTimeout(() => {
           resolve(reader.result);
         }, 1000);
+      } else {
+        reject(new Error('Failed to read file as string'));
       }
+    };
+    
+    reader.onerror = () => {
+      reject(new Error('Error reading file'));
     };
     
     // Reading the file as a Data URL
