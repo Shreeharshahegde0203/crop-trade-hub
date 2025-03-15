@@ -35,6 +35,7 @@ function App() {
         <Route path="/sell/crop/:cropId" element={<CropDetail />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order/:orderId" element={<OrderStatus />} />
+        <Route path="/order-status/:orderId" element={<OrderStatus />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="*" element={<NotFound />} />

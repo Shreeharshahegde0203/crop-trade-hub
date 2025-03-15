@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/ui/navbar';
 import Footer from '@/components/ui/footer';
 import OrderStatusIndicator, { OrderStatus } from '@/components/order/OrderStatusIndicator';
@@ -89,6 +90,7 @@ const fetchOrders = async () => {
 
 const Orders = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   
   const { data: orders, isLoading, error, refetch } = useQuery({
     queryKey: ['orders'],
@@ -201,9 +203,9 @@ const Orders = () => {
                         <Button 
                           variant="ghost" 
                           size="sm"
-                          asChild
+                          onClick={() => navigate(`/order-status/${order.id}`)}
                         >
-                          <a href={`/order-status/${order.id}`}>View</a>
+                          View
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -222,7 +224,7 @@ const Orders = () => {
                   You haven't placed any orders yet. Browse our marketplace to find quality agricultural products.
                 </p>
                 <Button asChild>
-                  <a href="/marketplace">Browse Marketplace</a>
+                  <Link to="/marketplace">Browse Marketplace</Link>
                 </Button>
               </CardContent>
             </Card>

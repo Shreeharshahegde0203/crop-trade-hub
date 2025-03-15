@@ -1,9 +1,11 @@
+
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { ShoppingCart, User, Menu, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ShoppingCart, User, Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useToast } from "@/hooks/use-toast";
 
 interface NavbarProps {
   onCartClick?: () => void;
@@ -13,6 +15,8 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
   const isMobile = useIsMobile();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   
   // Mock user data
   const user = {
@@ -27,6 +31,16 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
   
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const handleLogout = () => {
+    // In a real app, this would call an auth service logout
+    toast({
+      title: "Logged out successfully",
+      description: "You have been logged out of your account",
+    });
+    // Redirect to home page after logout
+    navigate("/");
   };
   
   return (
@@ -90,31 +104,41 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
             variant="ghost" 
             size="icon" 
             className="text-muted-foreground hover:text-primary"
-            onClick={onCartClick ? onCartClick : () => window.location.href = "/cart"}
+            onClick={onCartClick ? onCartClick : () => navigate("/cart")}
           >
             <ShoppingCart className="h-5 w-5" />
           </Button>
           
           {user.isLoggedIn ? (
-            <Link to="/settings">
-              <div className="flex items-center gap-2">
-                <div className="hidden md:block text-right">
-                  <p className="text-sm font-medium leading-none">
-                    {user.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    My Account
-                  </p>
+            <div className="flex items-center gap-2">
+              <Link to="/settings">
+                <div className="flex items-center gap-2">
+                  <div className="hidden md:block text-right">
+                    <p className="text-sm font-medium leading-none">
+                      {user.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      My Account
+                    </p>
+                  </div>
+                  <div className="h-8 w-8 rounded-full overflow-hidden">
+                    <img
+                      src={user.avatar}
+                      alt="User"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                 </div>
-                <div className="h-8 w-8 rounded-full overflow-hidden">
-                  <img
-                    src={user.avatar}
-                    alt="User"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </div>
-            </Link>
+              </Link>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-muted-foreground hover:text-primary"
+                onClick={handleLogout}
+              >
+                <LogOut className="h-5 w-5" />
+              </Button>
+            </div>
           ) : (
             <Link to="/login">
               <Button variant="default" size={isMobile ? "sm" : "default"}>
@@ -192,6 +216,19 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
             >
               Order Status
             </Link>
+            
+            {user.isLoggedIn && (
+              <button
+                className="text-sm font-medium p-2 rounded-md transition-colors text-left flex items-center gap-2 text-red-500 hover:bg-red-50"
+                onClick={() => {
+                  handleLogout();
+                  setIsMobileMenuOpen(false);
+                }}
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            )}
           </nav>
         </div>
       )}

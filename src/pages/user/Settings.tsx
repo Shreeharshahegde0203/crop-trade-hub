@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Navbar from '@/components/ui/navbar';
 import Footer from '@/components/ui/footer';
@@ -15,14 +14,24 @@ import {
   Shield, 
   Bell, 
   Languages, 
-  CreditCard
+  CreditCard,
+  Upload
 } from 'lucide-react';
+
+const uploadImage = (file: File): Promise<string> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const url = URL.createObjectURL(file);
+      resolve(url);
+    }, 1000);
+  });
+};
 
 const Settings = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   
-  // Mock user data
   const [user, setUser] = useState({
     name: "Raj Patel",
     email: "raj.patel@example.com",
@@ -43,13 +52,23 @@ const Settings = () => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Simulate API call
     setTimeout(() => {
       setIsLoading(false);
       toast({
         title: "Profile updated",
         description: "Your profile information has been updated successfully.",
       });
+      
+      if (user.name) {
+        const nameParts = user.name.split(' ');
+        const initials = nameParts.length > 1 
+          ? `${nameParts[0].charAt(0)}${nameParts[1].charAt(0)}`
+          : nameParts[0].substring(0, 2);
+        setUser(prev => ({
+          ...prev,
+          initials: initials.toUpperCase()
+        }));
+      }
     }, 1000);
   };
   
@@ -61,6 +80,42 @@ const Settings = () => {
         [key]: !prev.notifications[key as keyof typeof prev.notifications]
       }
     }));
+  };
+  
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    if (file.size > 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image under 1MB",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setIsImageUploading(true);
+    try {
+      const avatarUrl = await uploadImage(file);
+      setUser(prev => ({
+        ...prev,
+        avatar: avatarUrl
+      }));
+      toast({
+        title: "Avatar updated",
+        description: "Your profile picture has been updated successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload image. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsImageUploading(false);
+    }
   };
   
   return (
@@ -116,9 +171,29 @@ const Settings = () => {
                         <AvatarFallback className="text-lg">{user.initials}</AvatarFallback>
                       </Avatar>
                       <div>
-                        <Button variant="outline" size="sm">
-                          Change Avatar
-                        </Button>
+                        <label 
+                          htmlFor="avatar-upload" 
+                          className="cursor-pointer"
+                        >
+                          <div className="inline-flex items-center">
+                            <Button variant="outline" size="sm" type="button" disabled={isImageUploading}>
+                              {isImageUploading ? "Uploading..." : (
+                                <>
+                                  <Upload className="mr-2 h-4 w-4" />
+                                  Change Avatar
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </label>
+                        <input 
+                          id="avatar-upload" 
+                          type="file" 
+                          accept="image/*" 
+                          className="hidden" 
+                          onChange={handleImageChange}
+                          disabled={isImageUploading}
+                        />
                         <p className="text-xs text-muted-foreground mt-1">
                           JPG, PNG or GIF. 1MB max.
                         </p>
@@ -185,7 +260,12 @@ const Settings = () => {
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button>Update Password</Button>
+                  <Button onClick={() => {
+                    toast({
+                      title: "Password updated",
+                      description: "Your password has been updated successfully.",
+                    });
+                  }}>Update Password</Button>
                 </CardFooter>
               </Card>
             </TabsContent>

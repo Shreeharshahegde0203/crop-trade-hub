@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/ui/navbar';
@@ -11,9 +11,14 @@ import { CartSidebar } from '@/components/cart/cart-sidebar';
 
 const Index = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const navigate = useNavigate();
   
   const handleCartOpen = () => {
     setIsCartOpen(true);
+  };
+
+  const handleBuyClick = () => {
+    navigate('/marketplace');
   };
   
   return (
@@ -53,7 +58,7 @@ const Index = () => {
                 step: "03",
                 title: "Complete Transactions",
                 description: "Finalize purchases or sales with our secure payment system",
-                action: { text: "Learn More", link: "#" },
+                action: { text: "Learn More", link: "/marketplace" },
               },
             ].map((step, index) => (
               <div key={index} className="relative flex flex-col items-center text-center">
@@ -89,14 +94,17 @@ const Index = () => {
               Join thousands of farmers and buyers already using AgriLink to revolutionize their agricultural commerce.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/marketplace">
-                <Button size="lg" variant="secondary" className="group w-full sm:w-auto">
-                  Start Buying
-                  <ShoppingCart className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+              <Button 
+                size="lg" 
+                variant="secondary" 
+                className="group w-full sm:w-auto"
+                onClick={handleBuyClick}
+              >
+                Start Buying
+                <ShoppingCart className="ml-2 h-4 w-4" />
+              </Button>
               <Link to="/sell">
-                <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10 w-full sm:w-auto">
+                <Button size="lg" variant="secondary" className="text-white bg-primary border-white hover:bg-white/10 w-full sm:w-auto">
                   Start Selling
                 </Button>
               </Link>

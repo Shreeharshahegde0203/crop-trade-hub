@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { 
   CheckCircle2, 
@@ -17,7 +17,6 @@ import Footer from '@/components/ui/footer';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 
@@ -93,6 +92,7 @@ const statusConfig = {
 const OrderStatus = () => {
   const { orderId } = useParams<{ orderId: string }>();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [activeStatus, setActiveStatus] = useState<OrderStatus | null>(null);
   
   const { data: order, isLoading, error } = useQuery({
@@ -112,7 +112,7 @@ const OrderStatus = () => {
               <CardDescription>Please check the order ID and try again</CardDescription>
             </CardHeader>
             <CardFooter>
-              <Button onClick={() => window.history.back()}>Go Back</Button>
+              <Button onClick={() => navigate('/orders')}>Go to Orders</Button>
             </CardFooter>
           </Card>
         </div>
@@ -149,7 +149,7 @@ const OrderStatus = () => {
               </CardDescription>
             </CardHeader>
             <CardFooter>
-              <Button onClick={() => window.history.back()}>Go Back</Button>
+              <Button onClick={() => navigate('/orders')}>Go to Orders</Button>
             </CardFooter>
           </Card>
         </div>
@@ -283,7 +283,7 @@ const OrderStatus = () => {
             </CardContent>
             
             <CardFooter className="flex justify-between border-t pt-6">
-              <Button variant="outline" onClick={() => window.history.back()}>Back to Orders</Button>
+              <Button variant="outline" onClick={() => navigate('/orders')}>Back to Orders</Button>
               <Button onClick={() => {
                 toast({
                   title: "Notification Set",
