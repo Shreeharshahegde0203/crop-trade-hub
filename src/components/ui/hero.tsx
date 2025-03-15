@@ -77,35 +77,39 @@ const Hero = () => {
           </div>
         </div>
         
-        {/* Feature Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-16 w-full max-w-4xl mx-auto">
+        {/* Feature Cards - Redesigned */}
+        <div className="flex flex-col md:flex-row gap-6 mt-16 w-full max-w-5xl mx-auto">
           {[
             {
-              icon: <Leaf className="h-6 w-6 text-primary" />,
+              icon: <Leaf className="h-8 w-8 text-green-400" />,
               title: "Fresh Produce",
               description: "Direct from farms to your business, ensuring quality and freshness"
             },
             {
-              icon: <Truck className="h-6 w-6 text-primary" />,
+              icon: <Truck className="h-8 w-8 text-blue-400" />,
               title: "Fast Delivery",
               description: "Efficient logistics network for timely deliveries across regions"
             },
             {
-              icon: <ShieldCheck className="h-6 w-6 text-primary" />,
+              icon: <ShieldCheck className="h-8 w-8 text-amber-400" />,
               title: "Quality Assurance",
               description: "Rigorous quality checks to ensure only the best products reach you"
             },
           ].map((feature, index) => (
             <div 
               key={index}
-              className={`glass p-6 rounded-xl text-white text-center animate-fade-in`}
+              className={`bg-white/15 backdrop-blur-md border border-white/20 shadow-lg p-8 rounded-2xl text-white text-center transform transition-all duration-300 hover:scale-105 hover:bg-white/20 animate-fade-in flex-1`}
               style={{ animationDelay: `${index * 200}ms` }}
             >
-              <div className="inline-flex items-center justify-center bg-white/10 rounded-full p-3 mb-4">
-                {feature.icon}
+              <div className="flex flex-col items-center justify-between h-full">
+                <div className="inline-flex items-center justify-center bg-gradient-to-br from-white/20 to-white/5 rounded-full p-5 mb-5 shadow-inner">
+                  {feature.icon}
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                  <p className="text-white/80">{feature.description}</p>
+                </div>
               </div>
-              <h3 className="text-lg font-medium mb-2">{feature.title}</h3>
-              <p className="text-sm text-white/70">{feature.description}</p>
             </div>
           ))}
         </div>
