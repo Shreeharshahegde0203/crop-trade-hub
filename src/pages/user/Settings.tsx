@@ -45,6 +45,7 @@ const uploadImage = (file: File): Promise<string> => {
     
     // Setting up the FileReader onload event
     reader.onload = () => {
+      // Explicitly check if the result is a string before resolving
       if (typeof reader.result === 'string') {
         setTimeout(() => {
           resolve(reader.result);
