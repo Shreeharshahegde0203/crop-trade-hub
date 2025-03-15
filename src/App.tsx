@@ -28,7 +28,6 @@ function App() {
         <Route path="/marketplace" element={<Marketplace />} />
         <Route path="/marketplace/categories" element={<Categories />} />
         <Route path="/marketplace/crops" element={<Products />} />
-        <Route path="/marketplace/machinery" element={<Products />} />
         <Route path="/marketplace/courses" element={<Courses />} />
         <Route path="/product/:productId" element={<ProductDetail />} />
         <Route path="/sell" element={<SellIndex />} />

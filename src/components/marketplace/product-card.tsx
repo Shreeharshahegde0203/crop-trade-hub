@@ -1,4 +1,3 @@
-
 import { ShoppingCart, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -50,13 +49,19 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
   const handleImageError = () => {
     setImageError(true);
   };
+
+  const getFullImageUrl = (url: string) => {
+    if (url.includes('?')) return url;
+    
+    return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
+  };
   
   return (
     <Link to={`/product/${product.id}`}>
       <Card className="overflow-hidden hover-lift group h-full flex flex-col">
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           <img
-            src={imageError ? 'https://via.placeholder.com/400x300?text=Product+Image' : product.image}
+            src={imageError ? 'https://via.placeholder.com/400x300?text=Product+Image' : getFullImageUrl(product.image)}
             alt={product.name}
             className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
             loading="lazy"

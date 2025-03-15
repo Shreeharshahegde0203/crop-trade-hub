@@ -18,12 +18,12 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
-  // Mock user data
-  const user = {
-    isLoggedIn: true,
+  // Mock user data - MODIFIED to be initially logged out
+  const [user, setUser] = useState({
+    isLoggedIn: false,
     name: "Raj Kumar",
     avatar: "https://i.pravatar.cc/150?img=68"
-  };
+  });
   
   const isActive = (path: string) => {
     return location.pathname === path;
@@ -35,12 +35,24 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
 
   const handleLogout = () => {
     // In a real app, this would call an auth service logout
+    setUser({...user, isLoggedIn: false});
+    
     toast({
       title: "Logged out successfully",
       description: "You have been logged out of your account",
     });
     // Redirect to home page after logout
     navigate("/");
+  };
+  
+  const handleLogin = () => {
+    // For demo purposes only - in a real app this would redirect to login page
+    setUser({...user, isLoggedIn: true});
+    
+    toast({
+      title: "Logged in successfully",
+      description: "Welcome back to your account",
+    });
   };
   
   return (
@@ -140,12 +152,23 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
               </Button>
             </div>
           ) : (
-            <Link to="/login">
-              <Button variant="default" size={isMobile ? "sm" : "default"}>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/signup")}
+              >
+                Sign Up
+              </Button>
+              <Button
+                variant="default"
+                size={isMobile ? "sm" : "default"}
+                onClick={handleLogin}
+              >
                 <User className="mr-2 h-4 w-4" />
                 Login
               </Button>
-            </Link>
+            </div>
           )}
           
           {/* Mobile Menu Toggle */}

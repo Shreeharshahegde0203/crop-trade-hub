@@ -26,7 +26,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ProductProps } from "@/components/marketplace/product-card";
 
-// Mock crop products data (same as in Products.tsx)
 const products: ProductProps[] = [
   {
     id: "wheat-1",
@@ -60,32 +59,9 @@ const products: ProductProps[] = [
     location: "Karnataka",
     available: 8000,
     seller: "Golden Harvest"
-  },
-  {
-    id: "tractor-1",
-    name: "45HP Tractor",
-    price: 550000,
-    unit: "unit",
-    image: "https://images.unsplash.com/photo-1602618135005-165bc6b7e847",
-    category: "Tractor",
-    location: "Punjab",
-    available: 5,
-    seller: "AgriMachines Ltd"
-  },
-  {
-    id: "rotavator-1",
-    name: "Heavy Duty Rotavator",
-    price: 90000,
-    unit: "unit",
-    image: "https://images.unsplash.com/photo-1580674285054-bed31e145f59",
-    category: "Rotavator",
-    location: "Haryana",
-    available: 8,
-    seller: "Farming Tools Co."
   }
 ];
 
-// Mock user data with saved address
 const userData = {
   isLoggedIn: true,
   savedAddress: "123 Farmer Colony, Sector 5",
@@ -101,6 +77,7 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showBuyForm, setShowBuyForm] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const [formData, setFormData] = useState({
     address: userData.isLoggedIn ? userData.savedAddress : "",
     pincode: userData.isLoggedIn ? userData.pincode : "",
@@ -108,7 +85,6 @@ const ProductDetail = () => {
     paymentMethod: "cod" // Default payment method
   });
   
-  // Find the product from our mock data
   const product = products.find(p => p.id === productId);
   
   if (!product) {
@@ -130,10 +106,10 @@ const ProductDetail = () => {
     );
   }
   
-  const isMachinery = product.category === "Tractor" || product.category === "Rotavator" || 
-                      product.category === "Harvester" || product.category === "Seed Drill" ||
-                      product.category === "Power Tiller" || product.category === "Sprayer" ||
-                      product.category === "Thresher" || product.category === "Irrigation";
+  const getFullImageUrl = (url: string) => {
+    if (url.includes('?')) return url;
+    return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
+  };
   
   const handleQuantityChange = (newQuantity: number) => {
     if (newQuantity >= 1 && newQuantity <= product.available) {
@@ -176,7 +152,6 @@ const ProductDetail = () => {
   };
   
   const handlePlaceOrder = () => {
-    // Validate form data
     if (!formData.address || !formData.pincode || !formData.phone) {
       toast({
         title: "Missing information",
@@ -186,7 +161,6 @@ const ProductDetail = () => {
       return;
     }
     
-    // In a real app, this would call an API to place the order
     console.log("Order placed", {
       product,
       quantity,
@@ -198,17 +172,15 @@ const ProductDetail = () => {
       description: "You will receive a confirmation soon",
     });
     
-    // Reset form and go back to product view
     setShowBuyForm(false);
     
-    // In a real app, this would redirect to an order confirmation page
     setTimeout(() => {
       navigate("/");
     }, 2000);
   };
   
   const getDeliveryEstimate = () => {
-    return isMachinery ? "7-10 days" : "3-5 days";
+    return "3-5 days";
   };
   
   return (
@@ -228,16 +200,15 @@ const ProductDetail = () => {
           
           {!showBuyForm ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Product Image */}
               <div className="rounded-lg overflow-hidden bg-muted">
                 <img
-                  src={product.image}
+                  src={imageError ? 'https://via.placeholder.com/800x800?text=Product+Image' : getFullImageUrl(product.image)}
                   alt={product.name}
                   className="w-full h-full object-cover aspect-square"
+                  onError={() => setImageError(true)}
                 />
               </div>
               
-              {/* Product Details */}
               <div className="space-y-6">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
@@ -271,7 +242,6 @@ const ProductDetail = () => {
                 
                 <Separator />
                 
-                {/* Availability and Delivery */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex items-start gap-3">
                     <div className="rounded-full p-2 bg-primary/10 text-primary">
@@ -304,7 +274,7 @@ const ProductDetail = () => {
                     <div>
                       <h3 className="font-medium">Min. Order Quantity</h3>
                       <p className="text-sm text-muted-foreground">
-                        {isMachinery ? "1 unit" : "10 kg"}
+                        10 kg
                       </p>
                     </div>
                   </div>
@@ -316,7 +286,7 @@ const ProductDetail = () => {
                     <div>
                       <h3 className="font-medium">Payment Options</h3>
                       <p className="text-sm text-muted-foreground">
-                        {isMachinery ? "Card, UPI, EMI, Loan" : "Card, UPI, COD"}
+                        Card, UPI, COD
                       </p>
                     </div>
                   </div>
@@ -324,7 +294,6 @@ const ProductDetail = () => {
                 
                 <Separator />
                 
-                {/* Quantity Selection */}
                 <div>
                   <h3 className="font-medium mb-3">Quantity</h3>
                   <div className="flex items-center gap-3">
@@ -351,12 +320,11 @@ const ProductDetail = () => {
                     </Button>
                     
                     <span className="text-muted-foreground ml-2">
-                      {product.unit}{quantity > 1 && (isMachinery ? 's' : '')}
+                      {product.unit}{quantity > 1 ? '' : ''}
                     </span>
                   </div>
                 </div>
                 
-                {/* Total Price */}
                 <div className="bg-muted p-4 rounded-lg">
                   <div className="flex justify-between items-center">
                     <span>Total Price:</span>
@@ -364,7 +332,6 @@ const ProductDetail = () => {
                   </div>
                 </div>
                 
-                {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button 
                     className="flex-1" 
@@ -395,7 +362,6 @@ const ProductDetail = () => {
               </div>
             </div>
           ) : (
-            /* Order Form */
             <Card className="max-w-3xl mx-auto">
               <CardContent className="p-6">
                 <h2 className="text-2xl font-bold mb-6">Complete Your Purchase</h2>
@@ -403,14 +369,15 @@ const ProductDetail = () => {
                 <div className="mb-6 p-4 bg-muted rounded-lg">
                   <div className="flex items-center gap-4">
                     <img 
-                      src={product.image} 
+                      src={imageError ? 'https://via.placeholder.com/800x800?text=Product+Image' : getFullImageUrl(product.image)} 
                       alt={product.name} 
-                      className="w-16 h-16 object-cover rounded-md" 
+                      className="w-16 h-16 object-cover rounded-md"
+                      onError={() => setImageError(true)}
                     />
                     <div>
                       <h3 className="font-medium">{product.name}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {quantity} {product.unit}{quantity > 1 && (isMachinery ? 's' : '')} × ₹{product.price.toLocaleString()}/{product.unit}
+                        {quantity} {product.unit}{quantity > 1 ? '' : ''} × ₹{product.price.toLocaleString()}/{product.unit}
                       </p>
                       <p className="font-bold mt-1">Total: ₹{(product.price * quantity).toLocaleString()}</p>
                     </div>
@@ -459,13 +426,12 @@ const ProductDetail = () => {
                   
                   <div>
                     <label className="block text-sm font-medium mb-2">Payment Method</label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                       <Button
                         type="button"
                         variant={formData.paymentMethod === "cod" ? "default" : "outline"}
                         className="justify-start"
                         onClick={() => handlePaymentMethodChange("cod")}
-                        disabled={isMachinery}
                       >
                         Cash on Delivery
                       </Button>
@@ -485,18 +451,7 @@ const ProductDetail = () => {
                       >
                         UPI
                       </Button>
-                      <Button
-                        type="button"
-                        variant={formData.paymentMethod === "loan" ? "default" : "outline"}
-                        className="justify-start"
-                        onClick={() => handlePaymentMethodChange("loan")}
-                      >
-                        EMI/Loan
-                      </Button>
                     </div>
-                    {isMachinery && formData.paymentMethod === "cod" && (
-                      <p className="text-sm text-red-500 mt-2">Cash on Delivery not available for machinery</p>
-                    )}
                   </div>
                 </div>
                 

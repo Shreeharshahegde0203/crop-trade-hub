@@ -12,7 +12,7 @@ const Marketplace = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const navigate = useNavigate();
   
-  // Categories with proper, reliable images
+  // Categories with proper, reliable images - removed machinery section
   const categories = [
     {
       id: 'crops',
@@ -20,13 +20,6 @@ const Marketplace = () => {
       image: 'https://images.unsplash.com/photo-1587825045005-c9a0a2e74d59?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
       description: 'Browse high-quality agricultural crops and seeds',
       path: '/marketplace/crops'
-    },
-    {
-      id: 'machinery',
-      title: 'Farm Machinery',
-      image: 'https://images.unsplash.com/photo-1486944936280-f152c82ac151?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
-      description: 'Find equipment for modern farming needs',
-      path: '/marketplace/machinery'
     },
     {
       id: 'courses',
@@ -64,7 +57,7 @@ const Marketplace = () => {
                 </Link>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {categories.map((category) => (
                   <Link to={category.path} key={category.id}>
                     <Card className="overflow-hidden h-full transition-all hover:shadow-md">
