@@ -1,4 +1,5 @@
-import { ShoppingCart, Heart } from "lucide-react";
+
+import { ShoppingCart, Heart, Star, MapPin, Calendar, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,9 @@ export interface ProductProps {
   location: string;
   available: number;
   seller: string;
+  rating?: number;
+  deliveryEstimate?: string;
+  marketPrice?: number;
 }
 
 export const ProductCard = ({ product }: { product: ProductProps }) => {
@@ -55,6 +59,28 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
     
     return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
   };
+
+  // Generate rating stars
+  const renderRatingStars = (rating: number = 0) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+    
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<Star key={`full-${i}`} className="h-4 w-4 fill-yellow-400 text-yellow-400" />);
+    }
+    
+    if (hasHalfStar) {
+      stars.push(<Star key="half" className="h-4 w-4 fill-yellow-400 text-yellow-400" />);
+    }
+    
+    const remainingStars = 5 - stars.length;
+    for (let i = 0; i < remainingStars; i++) {
+      stars.push(<Star key={`empty-${i}`} className="h-4 w-4 text-gray-300" />);
+    }
+    
+    return stars;
+  };
   
   return (
     <Link to={`/product/${product.id}`}>
@@ -92,16 +118,46 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
             <h3 className="font-medium text-lg leading-tight">{product.name}</h3>
           </div>
           
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-            <span>{product.location}</span>
-            <span>•</span>
-            <span>{product.available} {product.unit} available</span>
+          <div className="flex items-center gap-1 mb-2">
+            {product.rating ? renderRatingStars(product.rating) : <span className="text-sm text-muted-foreground">No ratings</span>}
+          </div>
+          
+          <div className="flex flex-col gap-2 text-sm text-muted-foreground mb-4">
+            <div className="flex items-center gap-1">
+              <MapPin className="h-4 w-4" />
+              <span>{product.location}</span>
+            </div>
+            
+            <div className="flex items-center gap-1">
+              <Store className="h-4 w-4" />
+              <span>{product.seller}</span>
+            </div>
+            
+            {product.deliveryEstimate && (
+              <div className="flex items-center gap-1">
+                <Calendar className="h-4 w-4" />
+                <span>Delivery in {product.deliveryEstimate}</span>
+              </div>
+            )}
+            
+            <div className="flex items-center gap-1">
+              <span>{product.available} {product.unit} available</span>
+            </div>
           </div>
           
           <div className="flex items-center justify-between mt-auto pt-3 border-t">
-            <div>
+            <div className="flex flex-col">
               <span className="font-semibold text-lg">₹{product.price.toLocaleString()}</span>
               <span className="text-sm text-muted-foreground">/{product.unit}</span>
+              
+              {product.marketPrice && product.marketPrice !== product.price && (
+                <div className="text-xs">
+                  <span className="text-muted-foreground">Market Price: </span>
+                  <span className={product.price < product.marketPrice ? "text-green-600" : "text-red-600"}>
+                    ₹{product.marketPrice.toLocaleString()}
+                  </span>
+                </div>
+              )}
             </div>
             
             <Button size="sm" className="rounded-full" onClick={addToCart}>
@@ -114,3 +170,4 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
     </Link>
   );
 };
+
