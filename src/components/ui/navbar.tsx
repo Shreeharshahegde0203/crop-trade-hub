@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShoppingCart, User, Menu, X, LogOut } from "lucide-react";
@@ -45,14 +44,9 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
     navigate("/");
   };
   
+  // Update this function to redirect to login page instead of auto-login
   const handleLogin = () => {
-    // For demo purposes only - in a real app this would redirect to login page
-    setUser({...user, isLoggedIn: true});
-    
-    toast({
-      title: "Logged in successfully",
-      description: "Welcome back to your account",
-    });
+    navigate("/login");
   };
   
   return (
