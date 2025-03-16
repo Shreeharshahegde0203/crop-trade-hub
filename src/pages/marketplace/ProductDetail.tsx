@@ -26,11 +26,29 @@ import {
   ShieldAlert,
   Users,
   TrendingDown,
+  ArrowDownUp,
+  Clock,
+  Search,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ProductProps } from "@/components/marketplace/product-card";
 import { getMinimumQuantity, checkMinimumQuantity } from "@/utils/cropUtils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SellerCard } from "@/components/marketplace/seller-card";
 
+// Define the product sellers data model
+interface SellerOffer {
+  sellerId: string;
+  sellerName: string;
+  location: string;
+  price: number;
+  available: number;
+  deliveryDays: number;
+  rating: number;
+  image?: string;
+}
+
+// Mock product data
 const products: ProductProps[] = [
   {
     id: "wheat-1",
@@ -66,6 +84,96 @@ const products: ProductProps[] = [
     seller: "Golden Harvest"
   }
 ];
+
+// Mock data for multiple sellers offering the same crop
+const sellerOffers: Record<string, SellerOffer[]> = {
+  "wheat-1": [
+    {
+      sellerId: "seller-1",
+      sellerName: "AgriCoop Farmers",
+      location: "Punjab",
+      price: 32,
+      available: 5000,
+      deliveryDays: 3,
+      rating: 4.8,
+      image: "https://images.unsplash.com/photo-1567011345516-38d7d8a8b99a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      sellerId: "seller-2",
+      sellerName: "Haryana Growers",
+      location: "Haryana",
+      price: 30,
+      available: 3500,
+      deliveryDays: 4,
+      rating: 4.5,
+      image: "https://images.unsplash.com/photo-1565636291526-da78a7dacfe0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      sellerId: "seller-3",
+      sellerName: "Punjab Agri Co-op",
+      location: "Punjab",
+      price: 33,
+      available: 7000,
+      deliveryDays: 2,
+      rating: 4.9,
+      image: "https://images.unsplash.com/photo-1551984147-485a21537743?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "rice-1": [
+    {
+      sellerId: "seller-4",
+      sellerName: "RiceGrow Farms",
+      location: "Haryana",
+      price: 45,
+      available: 3000,
+      deliveryDays: 3,
+      rating: 4.7,
+      image: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      sellerId: "seller-5",
+      sellerName: "Tamil Rice Producers",
+      location: "Tamil Nadu",
+      price: 42,
+      available: 2500,
+      deliveryDays: 5,
+      rating: 4.3,
+      image: "https://images.unsplash.com/photo-1586201375761-83865001e8c7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "maize-1": [
+    {
+      sellerId: "seller-6",
+      sellerName: "Golden Harvest",
+      location: "Karnataka",
+      price: 24,
+      available: 8000,
+      deliveryDays: 3,
+      rating: 4.6,
+      image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      sellerId: "seller-7",
+      sellerName: "Maize Masters",
+      location: "Andhra Pradesh",
+      price: 22,
+      available: 6000,
+      deliveryDays: 4,
+      rating: 4.4,
+      image: "https://images.unsplash.com/photo-1606589167349-6206be2d9bf5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      sellerId: "seller-8",
+      sellerName: "Organic Corn Co-op",
+      location: "Maharashtra",
+      price: 26,
+      available: 4000,
+      deliveryDays: 2,
+      rating: 4.9,
+      image: "https://images.unsplash.com/photo-1551754631-19808e3783fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    }
+  ]
+};
 
 // Add bulk discount tiers
 const bulkDiscountTiers = {
@@ -114,6 +222,13 @@ const ProductDetail = () => {
     paymentMethod: "cod" // Default payment method
   });
   
+  // New state for seller comparison feature
+  const [showSellerComparison, setShowSellerComparison] = useState(true);
+  const [sortCriteria, setSortCriteria] = useState<string>("price-low");
+  const [selectedSeller, setSelectedSeller] = useState<string | null>(null);
+  const [sellers, setSellers] = useState<SellerOffer[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  
   const product = products.find(p => p.id === productId);
   
   useEffect(() => {
@@ -123,7 +238,50 @@ const ProductDetail = () => {
       const minQty = getMinimumQuantity(categoryId);
       setQuantity(minQty);
     }
-  }, [product]);
+    
+    // Load seller offers if product exists
+    if (productId && productId in sellerOffers) {
+      setSellers(sellerOffers[productId]);
+      // Set the first seller as the default selected seller
+      if (sellerOffers[productId].length > 0) {
+        setSelectedSeller(sellerOffers[productId][0].sellerId);
+      }
+    }
+  }, [product, productId]);
+
+  // Sort sellers based on criteria
+  useEffect(() => {
+    if (sellers.length > 0) {
+      const sortedSellers = [...sellers];
+      
+      switch (sortCriteria) {
+        case "price-low":
+          sortedSellers.sort((a, b) => a.price - b.price);
+          break;
+        case "price-high":
+          sortedSellers.sort((a, b) => b.price - a.price);
+          break;
+        case "delivery-fast":
+          sortedSellers.sort((a, b) => a.deliveryDays - b.deliveryDays);
+          break;
+        case "rating":
+          sortedSellers.sort((a, b) => b.rating - a.rating);
+          break;
+        default:
+          break;
+      }
+      
+      // Filter by search term (location or seller name)
+      const filteredSellers = searchTerm 
+        ? sortedSellers.filter(seller => 
+            seller.location.toLowerCase().includes(searchTerm.toLowerCase()) || 
+            seller.sellerName.toLowerCase().includes(searchTerm.toLowerCase())
+          )
+        : sortedSellers;
+        
+      setSellers(filteredSellers);
+    }
+  }, [sortCriteria, searchTerm]);
   
   if (!product) {
     return (
@@ -299,6 +457,26 @@ const ProductDetail = () => {
   const totalPrice = discountedPrice * quantity;
   const originalTotalPrice = product.price * quantity;
   const minQuantity = getMinimumQuantityForProduct();
+
+  const handleSelectSeller = (sellerId: string) => {
+    setSelectedSeller(sellerId);
+    // Find the selected seller
+    const seller = sellers.find(s => s.sellerId === sellerId);
+    if (seller) {
+      // Update product price based on selected seller
+      // In a real app, you would update the product object or use a derived state
+      toast({
+        title: "Seller selected",
+        description: `You've selected ${seller.sellerName} from ${seller.location}`
+      });
+    }
+  };
+
+  const handleBuyFromSeller = (seller: SellerOffer) => {
+    setSelectedSeller(seller.sellerId);
+    // In a real app, you would update more seller information
+    setShowBuyForm(true);
+  };
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -316,219 +494,156 @@ const ProductDetail = () => {
           </Button>
           
           {!showBuyForm ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="rounded-lg overflow-hidden bg-muted">
-                <img
-                  src={imageError ? 'https://via.placeholder.com/800x800?text=Product+Image' : getFullImageUrl(product.image)}
-                  alt={product.name}
-                  className="w-full h-full object-cover aspect-square"
-                  onError={() => setImageError(true)}
-                />
-              </div>
-              
-              <div className="space-y-6">
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge>{product.category}</Badge>
-                    {product.available > 0 ? (
-                      <Badge variant="outline" className="text-green-600 border-green-600">
-                        In Stock
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-red-600 border-red-600">
-                        Out of Stock
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <h1 className="text-3xl font-bold tracking-tight mb-2">{product.name}</h1>
-                  
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                    <MapPin className="h-4 w-4" />
-                    <span>{product.location}</span>
-                    <span>•</span>
-                    <Store className="h-4 w-4" />
-                    <span>{product.seller}</span>
-                  </div>
-                  
-                  <div className="flex items-baseline gap-2 mb-6">
-                    <span className="text-3xl font-bold">₹{product.price.toLocaleString()}</span>
-                    <span className="text-muted-foreground">/{product.unit}</span>
-                  </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                <div className="rounded-lg overflow-hidden bg-muted">
+                  <img
+                    src={imageError ? 'https://via.placeholder.com/800x800?text=Product+Image' : getFullImageUrl(product.image)}
+                    alt={product.name}
+                    className="w-full h-full object-cover aspect-square"
+                    onError={() => setImageError(true)}
+                  />
                 </div>
                 
-                <Separator />
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-full p-2 bg-primary/10 text-primary">
-                      <Check className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Availability</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {product.available.toLocaleString()} {product.unit} available
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-full p-2 bg-primary/10 text-primary">
-                      <Truck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Delivery Estimate</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {getDeliveryEstimate()}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-full p-2 bg-primary/10 text-primary">
-                      <ShieldAlert className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Min. Order Quantity</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {minQuantity} {product.unit}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-full p-2 bg-primary/10 text-primary">
-                      <AlertCircle className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Payment Options</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Card, UPI, COD
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                
-                {discount > 0 && (
-                  <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                    <div className="flex items-start gap-3">
-                      <TrendingDown className="h-5 w-5 text-green-600 mt-1" />
-                      <div>
-                        <h3 className="font-medium text-green-800">Bulk Discount Applied</h3>
-                        <p className="text-sm text-green-700">
-                          You're getting a {discount}% discount on the base price for ordering {quantity} {product.unit} or more.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                
-                {nextDiscountTier && (
-                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                    <div className="flex items-start gap-3">
-                      <Users className="h-5 w-5 text-blue-600 mt-1" />
-                      <div>
-                        <h3 className="font-medium text-blue-800">Unlock Bigger Discount</h3>
-                        <p className="text-sm text-blue-700">
-                          Order {nextDiscountTier.quantity} {product.unit} or more to get a {nextDiscountTier.discount}% discount.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                
-                <Separator />
-                
-                <div>
-                  <h3 className="font-medium mb-3">Quantity</h3>
-                  <div className="flex items-center gap-3">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleQuantityChange(quantity - minQuantity)}
-                      disabled={quantity <= minQuantity}
-                    >
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    
-                    <div className="w-16 text-center font-medium">
-                      {quantity}
+                <div className="space-y-6">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Badge>{product.category}</Badge>
+                      {product.available > 0 ? (
+                        <Badge variant="outline" className="text-green-600 border-green-600">
+                          In Stock
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-red-600 border-red-600">
+                          Out of Stock
+                        </Badge>
+                      )}
                     </div>
                     
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleQuantityChange(quantity + minQuantity)}
-                      disabled={quantity >= product.available}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
+                    <h1 className="text-3xl font-bold tracking-tight mb-2">{product.name}</h1>
                     
-                    <span className="text-muted-foreground ml-2">
-                      {product.unit}{quantity > 1 ? '' : ''}
-                    </span>
-                    
-                    <Input
-                      type="number"
-                      min={minQuantity}
-                      max={product.available}
-                      value={quantity}
-                      onChange={(e) => handleQuantityChange(parseInt(e.target.value) || minQuantity)}
-                      className="w-24 ml-2"
-                    />
-                  </div>
-                </div>
-                
-                <div className="bg-muted p-4 rounded-lg space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span>Base Price:</span>
-                    <span>₹{product.price.toLocaleString()} × {quantity} {product.unit}</span>
-                  </div>
-                  
-                  {discount > 0 && (
-                    <div className="flex justify-between items-center text-green-600">
-                      <span>Bulk Discount ({discount}%):</span>
-                      <span>-₹{(originalTotalPrice - totalPrice).toLocaleString()}</span>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                      <Store className="h-4 w-4" />
+                      <span>Multiple sellers available</span>
                     </div>
-                  )}
+                    
+                    <div className="flex items-baseline gap-2 mb-6">
+                      <span className="text-3xl font-bold">₹{product.price.toLocaleString()}</span>
+                      <span className="text-muted-foreground">/{product.unit}</span>
+                      <span className="text-sm text-muted-foreground">(Base price)</span>
+                    </div>
+                  </div>
                   
                   <Separator />
                   
-                  <div className="flex justify-between items-center font-bold">
-                    <span>Total Price:</span>
-                    <span className="text-xl">₹{totalPrice.toLocaleString()}</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex items-start gap-3">
+                      <div className="rounded-full p-2 bg-primary/10 text-primary">
+                        <Check className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Availability</h3>
+                        <p className="text-sm text-muted-foreground">
+                          From multiple sellers
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-3">
+                      <div className="rounded-full p-2 bg-primary/10 text-primary">
+                        <ShieldAlert className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Min. Order Quantity</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {minQuantity} {product.unit}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button 
+                      className={`flex-1 ${showSellerComparison ? "bg-primary/80" : ""}`}
+                      onClick={() => setShowSellerComparison(true)}
+                    >
+                      Compare Sellers
+                    </Button>
+                    
+                    <Button 
+                      variant="outline" 
+                      className="flex-1" 
+                      onClick={handleAddToCart} 
+                      disabled={product.available === 0}
+                    >
+                      <ShoppingCart className="mr-2 h-4 w-4" />
+                      Add to Cart
+                    </Button>
+                    
+                    <Button 
+                      variant="outline" 
+                      size="icon" 
+                      onClick={handleWishlist}
+                    >
+                      <Heart className={`h-5 w-5 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
+                    </Button>
                   </div>
                 </div>
-                
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button 
-                    className="flex-1" 
-                    onClick={handleBuyNow} 
-                    disabled={product.available === 0}
-                  >
-                    Buy Now
-                  </Button>
-                  
-                  <Button 
-                    variant="outline" 
-                    className="flex-1" 
-                    onClick={handleAddToCart} 
-                    disabled={product.available === 0}
-                  >
-                    <ShoppingCart className="mr-2 h-4 w-4" />
-                    Add to Cart
-                  </Button>
-                  
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
-                    onClick={handleWishlist}
-                  >
-                    <Heart className={`h-5 w-5 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
-                  </Button>
-                </div>
               </div>
-            </div>
+              
+              {/* Seller Comparison Section */}
+              {showSellerComparison && (
+                <div className="bg-muted/30 p-6 rounded-lg border mb-10">
+                  <h2 className="text-2xl font-semibold mb-4">Available Sellers</h2>
+                  
+                  <div className="flex flex-col md:flex-row gap-4 mb-6">
+                    <div className="flex-1 relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input 
+                        placeholder="Search by location or seller name" 
+                        className="pl-10"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </div>
+                    
+                    <div className="w-full md:w-64">
+                      <Select value={sortCriteria} onValueChange={setSortCriteria}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sort by" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="price-low">Price: Low to High</SelectItem>
+                          <SelectItem value="price-high">Price: High to Low</SelectItem>
+                          <SelectItem value="delivery-fast">Fastest Delivery</SelectItem>
+                          <SelectItem value="rating">Highest Rating</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {sellers.length > 0 ? (
+                      sellers.map((seller) => (
+                        <SellerCard 
+                          key={seller.sellerId}
+                          seller={seller}
+                          productName={product.name}
+                          unit={product.unit}
+                          isSelected={selectedSeller === seller.sellerId}
+                          onSelect={() => handleSelectSeller(seller.sellerId)}
+                          onBuyNow={() => handleBuyFromSeller(seller)}
+                        />
+                      ))
+                    ) : (
+                      <div className="col-span-full text-center py-10">
+                        <p className="text-muted-foreground">No sellers found matching your criteria.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <Card className="max-w-3xl mx-auto">
               <CardContent className="p-6">

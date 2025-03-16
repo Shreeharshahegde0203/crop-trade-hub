@@ -1,10 +1,12 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
+import { Upload, Image as ImageIcon } from "lucide-react";
 
 // Import utility functions and components
 import { cropNames, fetchPriceByLocation, getCropImageUrl, checkMinimumQuantity, getMinimumQuantity } from "@/utils/cropUtils";
@@ -17,6 +19,7 @@ const CropDetail = () => {
   const { crop } = useParams<{ crop: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   // State for form steps
   const [pincode, setPincode] = useState("");
@@ -28,6 +31,10 @@ const CropDetail = () => {
   const [contactPhone, setContactPhone] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState("self");
+  
+  // New state for image upload
+  const [cropImage, setCropImage] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
@@ -100,6 +107,15 @@ const CropDetail = () => {
       return;
     }
     
+    if (!cropImage) {
+      toast({
+        title: "Image Required",
+        description: "Please upload an image of your crop",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setStep(4);
   };
   
@@ -112,6 +128,7 @@ const CropDetail = () => {
     // Log the data (in a real app, you would send to backend)
     console.log({
       crop,
+      cropImage,
       location,
       price: acceptMarketPrice ? price : customPrice,
       quantity,
@@ -124,6 +141,36 @@ const CropDetail = () => {
     setTimeout(() => {
       navigate("/");
     }, 2000);
+  };
+  
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    if (!file.type.includes('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsUploading(true);
+    
+    // Simulate upload delay in a real app
+    setTimeout(() => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setCropImage(e.target?.result as string);
+        setIsUploading(false);
+      };
+      reader.readAsDataURL(file);
+    }, 1000);
+  };
+  
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
   };
   
   return (
@@ -144,10 +191,56 @@ const CropDetail = () => {
             
             {/* Crop Image */}
             <div className="mb-8 rounded-lg overflow-hidden max-w-md mx-auto">
-              <img 
-                src={cropImageUrl} 
-                alt={displayName} 
-                className="w-full h-64 object-cover"
+              {cropImage ? (
+                <div className="relative">
+                  <img 
+                    src={cropImage} 
+                    alt={`${displayName} uploaded by user`} 
+                    className="w-full h-64 object-cover"
+                  />
+                  <Button 
+                    variant="outline" 
+                    className="absolute bottom-4 right-4 bg-background/80 backdrop-blur-sm"
+                    onClick={triggerFileInput}
+                  >
+                    Change Image
+                  </Button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <img 
+                    src={cropImageUrl} 
+                    alt={displayName} 
+                    className="w-full h-64 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
+                    <p className="text-white mb-4 text-center px-4">
+                      Upload a photo of your actual crop to increase buyer trust
+                    </p>
+                    <Button 
+                      variant="outline"
+                      className="bg-background/80 backdrop-blur-sm"
+                      onClick={triggerFileInput}
+                      disabled={isUploading}
+                    >
+                      {isUploading ? (
+                        "Uploading..."
+                      ) : (
+                        <>
+                          <Upload className="mr-2 h-4 w-4" />
+                          Upload Crop Image
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                className="hidden"
+                accept="image/*"
+                onChange={handleImageUpload}
               />
             </div>
             
@@ -173,22 +266,56 @@ const CropDetail = () => {
               )}
               
               {step === 3 && (
-                <DetailsStep
-                  acceptMarketPrice={acceptMarketPrice}
-                  customPrice={customPrice}
-                  setCustomPrice={setCustomPrice}
-                  quantity={quantity}
-                  setQuantity={setQuantity}
-                  contactPhone={contactPhone}
-                  setContactPhone={setContactPhone}
-                  contactEmail={contactEmail}
-                  setContactEmail={setContactEmail}
-                  deliveryMethod={deliveryMethod}
-                  setDeliveryMethod={setDeliveryMethod}
-                  handleQuantitySubmit={handleQuantitySubmit}
-                  price={price}
-                  crop={crop || ""}
-                />
+                <div className="p-6">
+                  <h3 className="text-xl font-semibold mb-4">Crop Details</h3>
+                  
+                  {!cropImage && (
+                    <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <ImageIcon className="h-5 w-5 text-yellow-600 mt-1" />
+                        <div>
+                          <h3 className="font-medium text-yellow-800">Add a Crop Image</h3>
+                          <p className="text-sm text-yellow-700 mb-2">
+                            Photos of your actual crop will help buyers trust your listing.
+                          </p>
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="bg-white"
+                            onClick={triggerFileInput}
+                            disabled={isUploading}
+                          >
+                            {isUploading ? (
+                              "Uploading..."
+                            ) : (
+                              <>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Upload Image
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <DetailsStep
+                    acceptMarketPrice={acceptMarketPrice}
+                    customPrice={customPrice}
+                    setCustomPrice={setCustomPrice}
+                    quantity={quantity}
+                    setQuantity={setQuantity}
+                    contactPhone={contactPhone}
+                    setContactPhone={setContactPhone}
+                    contactEmail={contactEmail}
+                    setContactEmail={setContactEmail}
+                    deliveryMethod={deliveryMethod}
+                    setDeliveryMethod={setDeliveryMethod}
+                    handleQuantitySubmit={handleQuantitySubmit}
+                    price={price}
+                    crop={crop || ""}
+                  />
+                </div>
               )}
               
               {step === 4 && (

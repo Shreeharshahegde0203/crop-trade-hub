@@ -88,6 +88,22 @@ export const cropNames: { [key: string]: string } = {
   coffee: "Coffee",
 };
 
+// Map location IDs to display names
+export const locationNames: { [key: string]: string } = {
+  "punjab": "Punjab",
+  "maharashtra": "Maharashtra",
+  "tamilnadu": "Tamil Nadu",
+  "westbengal": "West Bengal",
+  "karnataka": "Karnataka",
+  "uttarpradesh": "Uttar Pradesh",
+  "gujarat": "Gujarat",
+  "madhyapradesh": "Madhya Pradesh",
+  "rajasthan": "Rajasthan",
+  "assam": "Assam",
+  "andhrapradesh": "Andhra Pradesh",
+  "haryana": "Haryana",
+};
+
 // Crop categories for minimum order requirements
 export const cropCategories: { [key: string]: string } = {
   wheat: "longterm",
@@ -110,7 +126,46 @@ export const cropCategories: { [key: string]: string } = {
 // Minimum order quantities
 export const minimumOrderQuantities = {
   vegetable: 30, // 30 kg minimum for vegetables
-  longterm: 100, // Changed from 75 to 100 kg (1 quintal) minimum for long-term crops
+  longterm: 100, // 100 kg (1 quintal) minimum for long-term crops
+};
+
+// Available sellers by location
+export const availableSellers: { [key: string]: { name: string, rating: number }[] } = {
+  "Punjab": [
+    { name: "AgriCoop Farmers", rating: 4.8 },
+    { name: "Punjab Agri Co-op", rating: 4.9 },
+    { name: "Green Punjab Farms", rating: 4.6 }
+  ],
+  "Maharashtra": [
+    { name: "Maharashtra Farmers Union", rating: 4.7 },
+    { name: "Vidarbha Agro", rating: 4.3 },
+    { name: "Western Ghats Cultivators", rating: 4.5 }
+  ],
+  "Karnataka": [
+    { name: "Golden Harvest", rating: 4.6 },
+    { name: "Karnataka Growers", rating: 4.4 },
+    { name: "Mysore Agricultural Co-op", rating: 4.2 }
+  ],
+  "Tamil Nadu": [
+    { name: "Tamil Rice Producers", rating: 4.3 },
+    { name: "Chettinad Farming Co-op", rating: 4.5 },
+    { name: "Cauvery Delta Farms", rating: 4.7 }
+  ],
+  "West Bengal": [
+    { name: "Bengal Agro Industries", rating: 4.5 },
+    { name: "Sundarbans Cultivators", rating: 4.2 },
+    { name: "Eastern Farmers Union", rating: 4.4 }
+  ],
+  "Haryana": [
+    { name: "RiceGrow Farms", rating: 4.7 },
+    { name: "Haryana Growers", rating: 4.5 },
+    { name: "Northern India Agro", rating: 4.6 }
+  ],
+  "Andhra Pradesh": [
+    { name: "Andhra Farmers Co-op", rating: 4.3 },
+    { name: "Maize Masters", rating: 4.4 },
+    { name: "Godavari Growers", rating: 4.2 }
+  ]
 };
 
 // Mock function to simulate API call in real implementation
@@ -122,6 +177,23 @@ export const fetchPriceByLocation = (crop: string, location: string) => {
       const price = cropPrices[location] || cropPrices["Default"];
       resolve(price);
     }, 1000);
+  });
+};
+
+// Mock function to get sellers for a crop in a location
+export const fetchSellersForCrop = (crop: string, location?: string) => {
+  // In a real app, this would fetch from an API
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      if (location && location in availableSellers) {
+        resolve(availableSellers[location]);
+      } else {
+        // Return a random set of sellers if location not specified
+        const allLocations = Object.keys(availableSellers);
+        const randomLocation = allLocations[Math.floor(Math.random() * allLocations.length)];
+        resolve(availableSellers[randomLocation]);
+      }
+    }, 800);
   });
 };
 
@@ -161,4 +233,14 @@ export const checkMinimumQuantity = (crop: string, quantity: number): boolean =>
 export const getMinimumQuantity = (crop: string): number => {
   const category = cropCategories[crop] || "longterm";
   return minimumOrderQuantities[category as keyof typeof minimumOrderQuantities];
+};
+
+// Get estimated delivery time based on location distance
+export const getEstimatedDeliveryTime = (fromLocation: string, toLocation: string): number => {
+  // In a real app, this would calculate based on distance
+  // Here we just use a simple mock approach
+  if (fromLocation === toLocation) return 1; // Same day in same location
+  
+  // Random between 2-5 days for different locations
+  return Math.floor(Math.random() * 4) + 2;
 };
