@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
 import BackButton from "@/components/ui/back-button";
-import { Wheat, BookOpen } from "lucide-react";
+import { Wheat, BookOpen, Tractor } from "lucide-react";
 
 interface CategoryProps {
   title: string;
@@ -30,6 +30,20 @@ const categories: CategoryProps[] = [
       "Location-based pricing",
       "Direct from farmers",
       "Quality assured produce",
+    ],
+  },
+  {
+    title: "Machinery",
+    description: "Quality farming equipment and tools",
+    image: "https://images.unsplash.com/photo-1605002947852-13e89bf9a5c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    link: "/marketplace/machinery",
+    count: 46,
+    icon: <Tractor className="h-6 w-6" />,
+    features: [
+      "New and used tractors",
+      "Harvesters and tillers",
+      "Sale and rent options",
+      "Technical support",
     ],
   },
   {
@@ -68,7 +82,7 @@ const Categories = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {categories.map((category) => (
               <Link
                 key={category.title}

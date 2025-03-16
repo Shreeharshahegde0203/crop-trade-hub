@@ -9,6 +9,8 @@ import Marketplace from './pages/Marketplace';
 import Categories from './pages/marketplace/Categories';
 import Products from './pages/marketplace/Products';
 import ProductDetail from './pages/marketplace/ProductDetail';
+import Machinery from './pages/marketplace/Machinery';
+import MachineryDetail from './pages/marketplace/MachineryDetail';
 import Courses from './pages/marketplace/Courses';
 import SellIndex from './pages/sell/Index';
 import CropDetail from './pages/sell/CropDetail';
@@ -33,6 +35,8 @@ function App() {
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/marketplace/categories" element={<Categories />} />
           <Route path="/marketplace/crops" element={<Products />} />
+          <Route path="/marketplace/machinery" element={<Machinery />} />
+          <Route path="/machinery/:machineryId" element={<MachineryDetail />} />
           <Route path="/marketplace/courses" element={<Courses />} />
           <Route path="/product/:productId" element={<ProductDetail />} />
           <Route path="/sell" element={<SellIndex />} />

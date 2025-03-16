@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
@@ -22,9 +23,13 @@ import {
   ArrowLeft,
   Minus,
   Plus,
+  ShieldAlert,
+  Users,
+  TrendingDown,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ProductProps } from "@/components/marketplace/product-card";
+import { getMinimumQuantity, checkMinimumQuantity } from "@/utils/cropUtils";
 
 const products: ProductProps[] = [
   {
@@ -62,6 +67,30 @@ const products: ProductProps[] = [
   }
 ];
 
+// Add bulk discount tiers
+const bulkDiscountTiers = {
+  "wheat": [
+    { minQty: 200, discount: 5 },
+    { minQty: 500, discount: 10 },
+    { minQty: 1000, discount: 15 }
+  ],
+  "rice": [
+    { minQty: 200, discount: 5 },
+    { minQty: 500, discount: 10 },
+    { minQty: 1000, discount: 15 }
+  ],
+  "maize": [
+    { minQty: 200, discount: 5 },
+    { minQty: 500, discount: 10 },
+    { minQty: 1000, discount: 12 }
+  ],
+  "default": [
+    { minQty: 150, discount: 3 },
+    { minQty: 300, discount: 7 },
+    { minQty: 500, discount: 10 }
+  ]
+};
+
 const userData = {
   isLoggedIn: true,
   savedAddress: "123 Farmer Colony, Sector 5",
@@ -87,6 +116,15 @@ const ProductDetail = () => {
   
   const product = products.find(p => p.id === productId);
   
+  useEffect(() => {
+    // Set initial quantity to minimum required if product exists
+    if (product) {
+      const categoryId = product.category.toLowerCase();
+      const minQty = getMinimumQuantity(categoryId);
+      setQuantity(minQty);
+    }
+  }, [product]);
+  
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -111,13 +149,64 @@ const ProductDetail = () => {
     return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
   };
   
+  const getApplicableBulkDiscount = () => {
+    const categoryId = product.category.toLowerCase();
+    const discountTiers = bulkDiscountTiers[categoryId as keyof typeof bulkDiscountTiers] || bulkDiscountTiers.default;
+    
+    // Find the highest applicable discount tier
+    let applicableDiscount = 0;
+    for (const tier of discountTiers) {
+      if (quantity >= tier.minQty) {
+        applicableDiscount = tier.discount;
+      }
+    }
+    
+    return applicableDiscount;
+  };
+  
+  const getDiscountedPrice = () => {
+    const discount = getApplicableBulkDiscount();
+    if (discount > 0) {
+      return product.price * (1 - discount / 100);
+    }
+    return product.price;
+  };
+  
+  const getNextDiscountTier = () => {
+    const categoryId = product.category.toLowerCase();
+    const discountTiers = bulkDiscountTiers[categoryId as keyof typeof bulkDiscountTiers] || bulkDiscountTiers.default;
+    
+    // Find the next applicable discount tier
+    for (const tier of discountTiers) {
+      if (quantity < tier.minQty) {
+        return {
+          quantity: tier.minQty,
+          discount: tier.discount
+        };
+      }
+    }
+    
+    return null; // Already at highest tier
+  };
+  
+  const getMinimumQuantityForProduct = () => {
+    const categoryId = product.category.toLowerCase();
+    return getMinimumQuantity(categoryId);
+  };
+  
   const handleQuantityChange = (newQuantity: number) => {
-    if (newQuantity >= 1 && newQuantity <= product.available) {
+    const minQuantity = getMinimumQuantityForProduct();
+    
+    if (newQuantity >= minQuantity && newQuantity <= product.available) {
       setQuantity(newQuantity);
     }
   };
   
   const handleAddToCart = () => {
+    if (!checkMinimumQuantityRequirement()) {
+      return;
+    }
+    
     toast({
       title: "Added to cart",
       description: `${quantity} ${product.unit} of ${product.name} added to your cart`,
@@ -133,7 +222,28 @@ const ProductDetail = () => {
   };
   
   const handleBuyNow = () => {
+    if (!checkMinimumQuantityRequirement()) {
+      return;
+    }
+    
     setShowBuyForm(true);
+  };
+  
+  const checkMinimumQuantityRequirement = () => {
+    const categoryId = product.category.toLowerCase();
+    const isValidQuantity = checkMinimumQuantity(categoryId, quantity);
+    
+    if (!isValidQuantity) {
+      const minQty = getMinimumQuantityForProduct();
+      toast({
+        title: "Minimum quantity required",
+        description: `This crop requires a minimum order of ${minQty} ${product.unit}`,
+        variant: "destructive",
+      });
+      return false;
+    }
+    
+    return true;
   };
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -182,6 +292,13 @@ const ProductDetail = () => {
   const getDeliveryEstimate = () => {
     return "3-5 days";
   };
+  
+  const discountedPrice = getDiscountedPrice();
+  const discount = getApplicableBulkDiscount();
+  const nextDiscountTier = getNextDiscountTier();
+  const totalPrice = discountedPrice * quantity;
+  const originalTotalPrice = product.price * quantity;
+  const minQuantity = getMinimumQuantityForProduct();
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -269,12 +386,12 @@ const ProductDetail = () => {
                   
                   <div className="flex items-start gap-3">
                     <div className="rounded-full p-2 bg-primary/10 text-primary">
-                      <Calendar className="h-5 w-5" />
+                      <ShieldAlert className="h-5 w-5" />
                     </div>
                     <div>
                       <h3 className="font-medium">Min. Order Quantity</h3>
                       <p className="text-sm text-muted-foreground">
-                        10 kg
+                        {minQuantity} {product.unit}
                       </p>
                     </div>
                   </div>
@@ -292,6 +409,34 @@ const ProductDetail = () => {
                   </div>
                 </div>
                 
+                {discount > 0 && (
+                  <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div className="flex items-start gap-3">
+                      <TrendingDown className="h-5 w-5 text-green-600 mt-1" />
+                      <div>
+                        <h3 className="font-medium text-green-800">Bulk Discount Applied</h3>
+                        <p className="text-sm text-green-700">
+                          You're getting a {discount}% discount on the base price for ordering {quantity} {product.unit} or more.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {nextDiscountTier && (
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <div className="flex items-start gap-3">
+                      <Users className="h-5 w-5 text-blue-600 mt-1" />
+                      <div>
+                        <h3 className="font-medium text-blue-800">Unlock Bigger Discount</h3>
+                        <p className="text-sm text-blue-700">
+                          Order {nextDiscountTier.quantity} {product.unit} or more to get a {nextDiscountTier.discount}% discount.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
                 <Separator />
                 
                 <div>
@@ -300,8 +445,8 @@ const ProductDetail = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => handleQuantityChange(quantity - 1)}
-                      disabled={quantity <= 1}
+                      onClick={() => handleQuantityChange(quantity - minQuantity)}
+                      disabled={quantity <= minQuantity}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -313,7 +458,7 @@ const ProductDetail = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => handleQuantityChange(quantity + 1)}
+                      onClick={() => handleQuantityChange(quantity + minQuantity)}
                       disabled={quantity >= product.available}
                     >
                       <Plus className="h-4 w-4" />
@@ -322,13 +467,36 @@ const ProductDetail = () => {
                     <span className="text-muted-foreground ml-2">
                       {product.unit}{quantity > 1 ? '' : ''}
                     </span>
+                    
+                    <Input
+                      type="number"
+                      min={minQuantity}
+                      max={product.available}
+                      value={quantity}
+                      onChange={(e) => handleQuantityChange(parseInt(e.target.value) || minQuantity)}
+                      className="w-24 ml-2"
+                    />
                   </div>
                 </div>
                 
-                <div className="bg-muted p-4 rounded-lg">
+                <div className="bg-muted p-4 rounded-lg space-y-2">
                   <div className="flex justify-between items-center">
+                    <span>Base Price:</span>
+                    <span>₹{product.price.toLocaleString()} × {quantity} {product.unit}</span>
+                  </div>
+                  
+                  {discount > 0 && (
+                    <div className="flex justify-between items-center text-green-600">
+                      <span>Bulk Discount ({discount}%):</span>
+                      <span>-₹{(originalTotalPrice - totalPrice).toLocaleString()}</span>
+                    </div>
+                  )}
+                  
+                  <Separator />
+                  
+                  <div className="flex justify-between items-center font-bold">
                     <span>Total Price:</span>
-                    <span className="text-xl font-bold">₹{(product.price * quantity).toLocaleString()}</span>
+                    <span className="text-xl">₹{totalPrice.toLocaleString()}</span>
                   </div>
                 </div>
                 
@@ -377,9 +545,21 @@ const ProductDetail = () => {
                     <div>
                       <h3 className="font-medium">{product.name}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {quantity} {product.unit}{quantity > 1 ? '' : ''} × ₹{product.price.toLocaleString()}/{product.unit}
+                        {quantity} {product.unit}{quantity > 1 ? '' : ''} × 
+                        {discount > 0 ? (
+                          <span> ₹<del className="text-muted-foreground">{product.price.toLocaleString()}</del> ₹{discountedPrice.toLocaleString()}</span>
+                        ) : (
+                          <span> ₹{product.price.toLocaleString()}</span>
+                        )}
+                        /{product.unit}
                       </p>
-                      <p className="font-bold mt-1">Total: ₹{(product.price * quantity).toLocaleString()}</p>
+                      <p className="font-bold mt-1">Total: ₹{totalPrice.toLocaleString()}</p>
+                      
+                      {discount > 0 && (
+                        <p className="text-sm text-green-600">
+                          {discount}% bulk discount applied
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
