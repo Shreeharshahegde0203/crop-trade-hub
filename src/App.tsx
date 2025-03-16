@@ -1,5 +1,6 @@
 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import './App.css';
 import Index from './pages/Index';
 import Login from './pages/auth/Login';
@@ -18,29 +19,34 @@ import NotFound from './pages/NotFound';
 import Cart from './pages/Cart';
 import { Toaster } from "./components/ui/toaster";
 
+// Create a client
+const queryClient = new QueryClient();
+
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/marketplace" element={<Marketplace />} />
-        <Route path="/marketplace/categories" element={<Categories />} />
-        <Route path="/marketplace/crops" element={<Products />} />
-        <Route path="/marketplace/courses" element={<Courses />} />
-        <Route path="/product/:productId" element={<ProductDetail />} />
-        <Route path="/sell" element={<SellIndex />} />
-        <Route path="/sell/crop/:cropId" element={<CropDetail />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/order/:orderId" element={<OrderStatus />} />
-        <Route path="/order-status/:orderId" element={<OrderStatus />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <Toaster />
-    </Router>
+    <QueryClientProvider client={queryClient}>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/categories" element={<Categories />} />
+          <Route path="/marketplace/crops" element={<Products />} />
+          <Route path="/marketplace/courses" element={<Courses />} />
+          <Route path="/product/:productId" element={<ProductDetail />} />
+          <Route path="/sell" element={<SellIndex />} />
+          <Route path="/sell/crop/:cropId" element={<CropDetail />} />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/order/:orderId" element={<OrderStatus />} />
+          <Route path="/order-status/:orderId" element={<OrderStatus />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        <Toaster />
+      </Router>
+    </QueryClientProvider>
   );
 }
 

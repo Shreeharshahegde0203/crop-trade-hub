@@ -37,29 +37,19 @@ const getUserFromStorage = () => {
   }
 };
 
+// Fix the uploadImage function to handle the ArrayBuffer case
 const uploadImage = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
-    // Creating a FileReader to handle the file
     const reader = new FileReader();
-    
-    // Setting up the FileReader onload event
+    reader.readAsDataURL(file);
     reader.onload = () => {
-      // Explicitly check if the result is a string before resolving
       if (typeof reader.result === 'string') {
-        setTimeout(() => {
-          resolve(reader.result);
-        }, 1000);
+        resolve(reader.result);
       } else {
-        reject(new Error('Failed to read file as string'));
+        reject(new Error('Failed to convert image to string'));
       }
     };
-    
-    reader.onerror = () => {
-      reject(new Error('Error reading file'));
-    };
-    
-    // Reading the file as a Data URL
-    reader.readAsDataURL(file);
+    reader.onerror = error => reject(error);
   });
 };
 
