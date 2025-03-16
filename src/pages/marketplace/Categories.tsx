@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
+import BackButton from "@/components/ui/back-button";
 import { Wheat, BookOpen } from "lucide-react";
 
 interface CategoryProps {
@@ -53,7 +54,11 @@ const Categories = () => {
       <Navbar />
       
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-16">
+        <div className="container mx-auto px-4 py-6">
+          <div className="mb-4">
+            <BackButton />
+          </div>
+          
           <div className="max-w-2xl mx-auto mb-10 text-center">
             <h1 className="text-4xl font-bold tracking-tight mb-4">
               Browse Categories

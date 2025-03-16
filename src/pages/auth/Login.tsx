@@ -1,27 +1,19 @@
 
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNavigate } from "react-router-dom";
 import { AuthForm } from "@/components/auth/auth-forms";
+import BackButton from "@/components/ui/back-button";
 
 const Login = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-muted/50">
-      <AuthForm type="login" />
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-muted/50">
+      <div className="w-full max-w-md">
+        <div className="mb-4 flex justify-start">
+          <BackButton />
+        </div>
+        <AuthForm type="login" />
+      </div>
     </div>
   );
 };
