@@ -1,3 +1,4 @@
+
 // Mock location prices data - in a real app, this would come from an API
 export const locationPrices = {
   wheat: {
@@ -198,7 +199,7 @@ export const fetchSellersForCrop = (crop: string, location?: string) => {
 
 // Get crop image URL based on crop type with high-quality images
 export const getCropImageUrl = (crop: string | undefined): string => {
-  if (!crop) return "https://via.placeholder.com/400x300?text=Crop+Image";
+  if (!crop) return "";
   
   const cropImageMap: { [key: string]: string } = {
     wheat: "1567011345516-38d7d8a8b99a", // HD wheat image
@@ -218,8 +219,7 @@ export const getCropImageUrl = (crop: string | undefined): string => {
     coffee: "1447933601403-0c6e1e064eb2" // HD coffee
   };
   
-  const imageId = cropImageMap[crop] || cropImageMap.wheat;
-  return `https://images.unsplash.com/photo-${imageId}`;
+  return `https://images.unsplash.com/photo-${cropImageMap[crop] || cropImageMap.wheat}`;
 };
 
 // Check if crop meets minimum quantity requirement

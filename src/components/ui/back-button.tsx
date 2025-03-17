@@ -7,17 +7,23 @@ interface BackButtonProps {
   className?: string;
   variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
   size?: "default" | "sm" | "lg" | "icon";
+  navigate?: string; // Optional prop to navigate to a specific route
 }
 
 const BackButton = ({ 
   className, 
   variant = "ghost",
-  size = "icon"
+  size = "icon",
+  navigate 
 }: BackButtonProps) => {
   const navigator = useNavigate();
 
   const handleGoBack = () => {
-    navigator(-1);
+    if (navigate) {
+      navigator(navigate);
+    } else {
+      navigator(-1);
+    }
   };
 
   return (

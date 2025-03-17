@@ -2,6 +2,9 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import Navbar from "@/components/ui/navbar";
+import Footer from "@/components/ui/footer";
+import BackButton from "@/components/ui/back-button";
 import { Wheat, BookOpen, Tractor } from "lucide-react";
 
 interface CategoryProps {
@@ -61,55 +64,69 @@ const categories: CategoryProps[] = [
 
 const Categories = () => {
   return (
-    <div className="max-w-2xl mx-auto mb-10 text-center">
-      <h1 className="text-4xl font-bold tracking-tight mb-4">
-        Browse Categories
-      </h1>
-      <p className="text-lg text-muted-foreground">
-        Explore our wide range of agricultural products and services
-      </p>
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      
+      <main className="flex-1">
+        <div className="container mx-auto px-4 py-6">
+          <div className="mb-4">
+            <BackButton />
+          </div>
+          
+          <div className="max-w-2xl mx-auto mb-10 text-center">
+            <h1 className="text-4xl font-bold tracking-tight mb-4">
+              Browse Categories
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Explore our wide range of agricultural products and services
+            </p>
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto mt-10">
-        {categories.map((category) => (
-          <Link
-            key={category.title}
-            to={category.link}
-            className="group h-full"
-          >
-            <Card className="overflow-hidden h-full hover:shadow-lg transition-shadow duration-300">
-              <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                <img
-                  src={category.image}
-                  alt={category.title}
-                  className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                  <div className="bg-white/90 backdrop-blur-sm p-3 rounded-full text-primary">
-                    {category.icon}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {categories.map((category) => (
+              <Link
+                key={category.title}
+                to={category.link}
+                className="group h-full"
+              >
+                <Card className="overflow-hidden h-full hover:shadow-lg transition-shadow duration-300">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                    <img
+                      src={category.image}
+                      alt={category.title}
+                      className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                      <div className="bg-white/90 backdrop-blur-sm p-3 rounded-full text-primary">
+                        {category.icon}
+                      </div>
+                    </div>
+                    {category.count && (
+                      <Badge className="absolute top-3 right-3 bg-background/90 backdrop-blur-sm hover:bg-background/95">
+                        {category.count} items
+                      </Badge>
+                    )}
                   </div>
-                </div>
-                {category.count && (
-                  <Badge className="absolute top-3 right-3 bg-background/90 backdrop-blur-sm hover:bg-background/95">
-                    {category.count} items
-                  </Badge>
-                )}
-              </div>
-              <CardContent className="p-6">
-                <h3 className="text-xl font-semibold mb-2">{category.title}</h3>
-                <p className="text-muted-foreground mb-4">{category.description}</p>
-                <ul className="space-y-2">
-                  {category.features.map((feature, index) => (
-                    <li key={index} className="text-sm text-muted-foreground flex items-center">
-                      <span className="mr-2 h-1 w-1 rounded-full bg-primary" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-2">{category.title}</h3>
+                    <p className="text-muted-foreground mb-4">{category.description}</p>
+                    <ul className="space-y-2">
+                      {category.features.map((feature, index) => (
+                        <li key={index} className="text-sm text-muted-foreground flex items-center">
+                          <span className="mr-2 h-1 w-1 rounded-full bg-primary" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </main>
+      
+      <Footer />
     </div>
   );
 };
