@@ -30,8 +30,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <Router>
         <Routes>
-          {/* No back button on home page */}
-          <Route path="/" element={<PageLayout showBackButton={false}><Index /></PageLayout>} />
+          {/* Index page without PageLayout - it has its own navbar */}
+          <Route path="/" element={<Index />} />
           
           {/* Auth pages */}
           <Route path="/login" element={<PageLayout><Login /></PageLayout>} />
