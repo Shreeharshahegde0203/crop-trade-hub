@@ -5,19 +5,31 @@ import { Button } from "@/components/ui/button";
 
 interface BackButtonProps {
   className?: string;
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+  size?: "default" | "sm" | "lg" | "icon";
+  navigate?: string; // Optional prop to navigate to a specific route
 }
 
-const BackButton = ({ className }: BackButtonProps) => {
-  const navigate = useNavigate();
+const BackButton = ({ 
+  className, 
+  variant = "ghost",
+  size = "icon",
+  navigate 
+}: BackButtonProps) => {
+  const navigator = useNavigate();
 
   const handleGoBack = () => {
-    navigate(-1);
+    if (navigate) {
+      navigator(navigate);
+    } else {
+      navigator(-1);
+    }
   };
 
   return (
     <Button
-      variant="ghost"
-      size="icon"
+      variant={variant}
+      size={size}
       onClick={handleGoBack}
       className={className}
       aria-label="Go back"
