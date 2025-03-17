@@ -30,14 +30,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <Router>
         <Routes>
-          {/* Index page without PageLayout - it has its own navbar */}
+          {/* Index page without PageLayout wrapper */}
           <Route path="/" element={<Index />} />
           
-          {/* Auth pages */}
+          {/* All other pages with PageLayout wrapper */}
           <Route path="/login" element={<PageLayout><Login /></PageLayout>} />
           <Route path="/signup" element={<PageLayout><SignUp /></PageLayout>} />
-          
-          {/* Marketplace pages */}
           <Route path="/marketplace" element={<PageLayout><Marketplace /></PageLayout>} />
           <Route path="/marketplace/categories" element={<PageLayout><Categories /></PageLayout>} />
           <Route path="/marketplace/crops" element={<PageLayout><Products /></PageLayout>} />
@@ -45,19 +43,13 @@ function App() {
           <Route path="/machinery/:machineryId" element={<PageLayout><MachineryDetail /></PageLayout>} />
           <Route path="/marketplace/courses" element={<PageLayout><Courses /></PageLayout>} />
           <Route path="/product/:productId" element={<PageLayout><ProductDetail /></PageLayout>} />
-          
-          {/* Sell pages */}
           <Route path="/sell" element={<PageLayout><SellIndex /></PageLayout>} />
           <Route path="/sell/crop/:cropId" element={<PageLayout><CropDetail /></PageLayout>} />
-          
-          {/* User pages */}
           <Route path="/orders" element={<PageLayout><Orders /></PageLayout>} />
           <Route path="/order/:orderId" element={<PageLayout><OrderStatus /></PageLayout>} />
           <Route path="/order-status/:orderId" element={<PageLayout><OrderStatus /></PageLayout>} />
           <Route path="/settings" element={<PageLayout><Settings /></PageLayout>} />
           <Route path="/cart" element={<PageLayout><Cart /></PageLayout>} />
-          
-          {/* Not found page */}
           <Route path="*" element={<PageLayout><NotFound /></PageLayout>} />
         </Routes>
         <Toaster />

@@ -1,8 +1,5 @@
-
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import Navbar from "@/components/ui/navbar";
-import Footer from "@/components/ui/footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -174,170 +171,162 @@ const CropDetail = () => {
   };
   
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      
-      <main className="flex-1 py-12">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="mb-8 text-center">
-              <h1 className="text-3xl font-bold tracking-tight mb-2 text-black">
-                Sell {displayName}
-              </h1>
-              <p className="text-muted-foreground">
-                Get the best market price for your crops
-              </p>
+    <div className="py-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold tracking-tight mb-2 text-black">
+            Sell {displayName}
+          </h1>
+          <p className="text-muted-foreground">
+            Get the best market price for your crops
+          </p>
+        </div>
+        
+        {/* Crop Image */}
+        <div className="mb-8 rounded-lg overflow-hidden max-w-md mx-auto">
+          {cropImage ? (
+            <div className="relative">
+              <img 
+                src={cropImage} 
+                alt={`${displayName} uploaded by user`} 
+                className="w-full h-64 object-cover"
+              />
+              <Button 
+                variant="outline" 
+                className="absolute bottom-4 right-4 bg-background/80 backdrop-blur-sm"
+                onClick={triggerFileInput}
+              >
+                Change Image
+              </Button>
             </div>
-            
-            {/* Crop Image */}
-            <div className="mb-8 rounded-lg overflow-hidden max-w-md mx-auto">
-              {cropImage ? (
-                <div className="relative">
-                  <img 
-                    src={cropImage} 
-                    alt={`${displayName} uploaded by user`} 
-                    className="w-full h-64 object-cover"
-                  />
-                  <Button 
-                    variant="outline" 
-                    className="absolute bottom-4 right-4 bg-background/80 backdrop-blur-sm"
-                    onClick={triggerFileInput}
-                  >
-                    Change Image
-                  </Button>
-                </div>
-              ) : (
-                <div className="relative">
-                  <img 
-                    src={cropImageUrl} 
-                    alt={displayName} 
-                    className="w-full h-64 object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
-                    <p className="text-white mb-4 text-center px-4">
-                      Upload a photo of your actual crop to increase buyer trust
-                    </p>
-                    <Button 
-                      variant="outline"
-                      className="bg-background/80 backdrop-blur-sm"
-                      onClick={triggerFileInput}
-                      disabled={isUploading}
-                    >
-                      {isUploading ? (
-                        "Uploading..."
-                      ) : (
-                        <>
-                          <Upload className="mr-2 h-4 w-4" />
-                          Upload Crop Image
-                        </>
-                      )}
-                    </Button>
+          ) : (
+            <div className="relative">
+              <img 
+                src={cropImageUrl} 
+                alt={displayName} 
+                className="w-full h-64 object-cover"
+              />
+              <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
+                <p className="text-white mb-4 text-center px-4">
+                  Upload a photo of your actual crop to increase buyer trust
+                </p>
+                <Button 
+                  variant="outline"
+                  className="bg-background/80 backdrop-blur-sm"
+                  onClick={triggerFileInput}
+                  disabled={isUploading}
+                >
+                  {isUploading ? (
+                    "Uploading..."
+                  ) : (
+                    <>
+                      <Upload className="mr-2 h-4 w-4" />
+                      Upload Crop Image
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden"
+            accept="image/*"
+            onChange={handleImageUpload}
+          />
+        </div>
+        
+        <Card className="mb-8">
+          {/* Render different step components based on current step */}
+          {step === 1 && (
+            <LocationStep
+              pincode={pincode}
+              setPincode={setPincode}
+              city={city}
+              setCity={setCity}
+              loading={loading}
+              handleCheckPrice={handleCheckPrice}
+            />
+          )}
+          
+          {step === 2 && price !== null && (
+            <PriceStep
+              price={price}
+              location={location}
+              handlePriceResponse={handlePriceResponse}
+            />
+          )}
+          
+          {step === 3 && (
+            <div className="p-6">
+              <h3 className="text-xl font-semibold mb-4">Crop Details</h3>
+              
+              {!cropImage && (
+                <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <ImageIcon className="h-5 w-5 text-yellow-600 mt-1" />
+                    <div>
+                      <h3 className="font-medium text-yellow-800">Add a Crop Image</h3>
+                      <p className="text-sm text-yellow-700 mb-2">
+                        Photos of your actual crop will help buyers trust your listing.
+                      </p>
+                      <Button 
+                        variant="outline"
+                        size="sm"
+                        className="bg-white"
+                        onClick={triggerFileInput}
+                        disabled={isUploading}
+                      >
+                        {isUploading ? (
+                          "Uploading..."
+                        ) : (
+                          <>
+                            <Upload className="mr-2 h-4 w-4" />
+                            Upload Image
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                className="hidden"
-                accept="image/*"
-                onChange={handleImageUpload}
+              
+              <DetailsStep
+                acceptMarketPrice={acceptMarketPrice}
+                customPrice={customPrice}
+                setCustomPrice={setCustomPrice}
+                quantity={quantity}
+                setQuantity={setQuantity}
+                contactPhone={contactPhone}
+                setContactPhone={setContactPhone}
+                contactEmail={contactEmail}
+                setContactEmail={setContactEmail}
+                deliveryMethod={deliveryMethod}
+                setDeliveryMethod={setDeliveryMethod}
+                handleQuantitySubmit={handleQuantitySubmit}
+                price={price}
+                crop={crop || ""}
               />
             </div>
-            
-            <Card className="mb-8">
-              {/* Render different step components based on current step */}
-              {step === 1 && (
-                <LocationStep
-                  pincode={pincode}
-                  setPincode={setPincode}
-                  city={city}
-                  setCity={setCity}
-                  loading={loading}
-                  handleCheckPrice={handleCheckPrice}
-                />
-              )}
-              
-              {step === 2 && price !== null && (
-                <PriceStep
-                  price={price}
-                  location={location}
-                  handlePriceResponse={handlePriceResponse}
-                />
-              )}
-              
-              {step === 3 && (
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold mb-4">Crop Details</h3>
-                  
-                  {!cropImage && (
-                    <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <div className="flex items-start gap-3">
-                        <ImageIcon className="h-5 w-5 text-yellow-600 mt-1" />
-                        <div>
-                          <h3 className="font-medium text-yellow-800">Add a Crop Image</h3>
-                          <p className="text-sm text-yellow-700 mb-2">
-                            Photos of your actual crop will help buyers trust your listing.
-                          </p>
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="bg-white"
-                            onClick={triggerFileInput}
-                            disabled={isUploading}
-                          >
-                            {isUploading ? (
-                              "Uploading..."
-                            ) : (
-                              <>
-                                <Upload className="mr-2 h-4 w-4" />
-                                Upload Image
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  
-                  <DetailsStep
-                    acceptMarketPrice={acceptMarketPrice}
-                    customPrice={customPrice}
-                    setCustomPrice={setCustomPrice}
-                    quantity={quantity}
-                    setQuantity={setQuantity}
-                    contactPhone={contactPhone}
-                    setContactPhone={setContactPhone}
-                    contactEmail={contactEmail}
-                    setContactEmail={setContactEmail}
-                    deliveryMethod={deliveryMethod}
-                    setDeliveryMethod={setDeliveryMethod}
-                    handleQuantitySubmit={handleQuantitySubmit}
-                    price={price}
-                    crop={crop || ""}
-                  />
-                </div>
-              )}
-              
-              {step === 4 && (
-                <ConfirmationStep
-                  displayName={displayName}
-                  location={location}
-                  acceptMarketPrice={acceptMarketPrice}
-                  price={price}
-                  customPrice={customPrice}
-                  quantity={quantity}
-                  contactPhone={contactPhone}
-                  deliveryMethod={deliveryMethod}
-                  setStep={setStep}
-                  handleConfirmSale={handleConfirmSale}
-                />
-              )}
-            </Card>
-          </div>
-        </div>
-      </main>
-      
-      <Footer />
+          )}
+          
+          {step === 4 && (
+            <ConfirmationStep
+              displayName={displayName}
+              location={location}
+              acceptMarketPrice={acceptMarketPrice}
+              price={price}
+              customPrice={customPrice}
+              quantity={quantity}
+              contactPhone={contactPhone}
+              deliveryMethod={deliveryMethod}
+              setStep={setStep}
+              handleConfirmSale={handleConfirmSale}
+            />
+          )}
+        </Card>
+      </div>
     </div>
   );
 };
