@@ -7,14 +7,12 @@ import BackButton from "@/components/ui/back-button";
 interface PageLayoutProps {
   children: ReactNode;
   showBackButton?: boolean;
-  backTo?: string;
   className?: string;
 }
 
 const PageLayout = ({ 
   children, 
   showBackButton = true, 
-  backTo,
   className = ""
 }: PageLayoutProps) => {
   return (
@@ -24,7 +22,7 @@ const PageLayout = ({
       <main className={`flex-1 container mx-auto px-4 py-6 ${className}`}>
         {showBackButton && (
           <div className="mb-4">
-            <BackButton navigate={backTo} />
+            <BackButton />
           </div>
         )}
         
