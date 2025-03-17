@@ -49,15 +49,16 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
         : `${product.name} added to your wishlist`,
     });
   };
+
+  // Improved image handling
+  const getFullImageUrl = (url: string) => {
+    if (!url) return 'https://via.placeholder.com/400x300?text=Product+Image';
+    if (url.startsWith('http')) return url;
+    return `https://images.unsplash.com/photo-${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
+  };
   
   const handleImageError = () => {
     setImageError(true);
-  };
-
-  const getFullImageUrl = (url: string) => {
-    if (url.includes('?')) return url;
-    
-    return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
   };
 
   // Generate rating stars
@@ -170,4 +171,3 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
     </Link>
   );
 };
-

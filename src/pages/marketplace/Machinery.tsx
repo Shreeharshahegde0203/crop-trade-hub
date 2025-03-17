@@ -1,15 +1,11 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import Navbar from "@/components/ui/navbar";
-import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { ShoppingCart, MapPin, Filter, Search, Tractor, Settings, AlertCircle } from "lucide-react";
+import { ShoppingCart, MapPin, Search, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import BackButton from "@/components/ui/back-button";
 
 // Mock machinery data
 const machineryItems = [
@@ -124,134 +120,122 @@ const Machinery = () => {
   };
   
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      
-      <main className="flex-1 py-12">
-        <div className="container mx-auto px-4">
-          <div className="mb-6">
-            <BackButton />
+    <div>
+      <div className="max-w-2xl mx-auto mb-10 text-center">
+        <h1 className="text-4xl font-bold tracking-tight mb-4">
+          Agricultural Machinery
+        </h1>
+        <p className="text-lg text-muted-foreground mb-8">
+          Browse quality farming equipment for sale and rent
+        </p>
+        
+        <div className="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+          <div className="relative flex-grow">
+            <Input 
+              placeholder="Search machinery..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pr-10"
+            />
+            <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
           
-          <div className="max-w-2xl mx-auto mb-10 text-center">
-            <h1 className="text-4xl font-bold tracking-tight mb-4">
-              Agricultural Machinery
-            </h1>
-            <p className="text-lg text-muted-foreground mb-8">
-              Browse quality farming equipment for sale and rent
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
-              <div className="relative flex-grow">
-                <Input 
-                  placeholder="Search machinery..." 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pr-10"
-                />
-                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              </div>
-              
-              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0">
-                {types.map(type => (
-                  <Button 
-                    key={type}
-                    variant={selectedType === type ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedType(type)}
-                    className="whitespace-nowrap"
-                  >
-                    {type}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </div>
-          
-          {filteredMachinery.length === 0 ? (
-            <div className="text-center py-12 bg-muted/40 rounded-lg">
-              <AlertCircle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium mb-2">No machinery found</h3>
-              <p className="text-muted-foreground max-w-md mx-auto mb-6">
-                We couldn't find any machinery matching your search. Try different search terms.
-              </p>
-              <Button onClick={() => { setSearchQuery(""); setSelectedType("All"); }}>
-                Reset Filters
+          <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0">
+            {types.map(type => (
+              <Button 
+                key={type}
+                variant={selectedType === type ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedType(type)}
+                className="whitespace-nowrap"
+              >
+                {type}
               </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              {filteredMachinery.map(item => (
-                <Link key={item.id} to={`/machinery/${item.id}`}>
-                  <Card className="h-full overflow-hidden hover:shadow-md transition-shadow group">
-                    <div className="relative aspect-video overflow-hidden bg-muted">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.src = 'https://via.placeholder.com/400x225?text=Machinery+Image';
-                        }}
-                      />
-                      <Badge className="absolute top-3 left-3 bg-primary/90">{item.type}</Badge>
-                      
-                      {item.availableFor === "Sale and Rent" && (
-                        <Badge className="absolute top-3 right-3 bg-green-600/90">
-                          Sale & Rent
-                        </Badge>
+            ))}
+          </div>
+        </div>
+      </div>
+      
+      {filteredMachinery.length === 0 ? (
+        <div className="text-center py-12 bg-muted/40 rounded-lg">
+          <AlertCircle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+          <h3 className="text-lg font-medium mb-2">No machinery found</h3>
+          <p className="text-muted-foreground max-w-md mx-auto mb-6">
+            We couldn't find any machinery matching your search. Try different search terms.
+          </p>
+          <Button onClick={() => { setSearchQuery(""); setSelectedType("All"); }}>
+            Reset Filters
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {filteredMachinery.map(item => (
+            <Link key={item.id} to={`/machinery/${item.id}`}>
+              <Card className="h-full overflow-hidden hover:shadow-md transition-shadow group">
+                <div className="relative aspect-video overflow-hidden bg-muted">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = 'https://via.placeholder.com/400x225?text=Machinery+Image';
+                    }}
+                  />
+                  <Badge className="absolute top-3 left-3 bg-primary/90">{item.type}</Badge>
+                  
+                  {item.availableFor === "Sale and Rent" && (
+                    <Badge className="absolute top-3 right-3 bg-green-600/90">
+                      Sale & Rent
+                    </Badge>
+                  )}
+                </div>
+                
+                <CardContent className="p-5">
+                  <h3 className="font-semibold text-xl mb-2 line-clamp-1">{item.name}</h3>
+                  
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground mb-2">
+                    <MapPin className="h-4 w-4" />
+                    <span>{item.location}</span>
+                    <span className="mx-1">•</span>
+                    <span>{item.condition}</span>
+                    {item.horsepower && (
+                      <>
+                        <span className="mx-1">•</span>
+                        <span>{item.horsepower} HP</span>
+                      </>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center justify-between mt-4 pt-3 border-t">
+                    <div>
+                      <div className="font-bold text-lg">₹{item.price.toLocaleString()}</div>
+                      {item.rentPrice && (
+                        <div className="text-sm text-muted-foreground">
+                          Rent: ₹{item.rentPrice}/per {item.rentUnit}
+                        </div>
                       )}
                     </div>
                     
-                    <CardContent className="p-5">
-                      <h3 className="font-semibold text-xl mb-2 line-clamp-1">{item.name}</h3>
-                      
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground mb-2">
-                        <MapPin className="h-4 w-4" />
-                        <span>{item.location}</span>
-                        <span className="mx-1">•</span>
-                        <span>{item.condition}</span>
-                        {item.horsepower && (
-                          <>
-                            <span className="mx-1">•</span>
-                            <span>{item.horsepower} HP</span>
-                          </>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center justify-between mt-4 pt-3 border-t">
-                        <div>
-                          <div className="font-bold text-lg">₹{item.price.toLocaleString()}</div>
-                          {item.rentPrice && (
-                            <div className="text-sm text-muted-foreground">
-                              Rent: ₹{item.rentPrice}/per {item.rentUnit}
-                            </div>
-                          )}
-                        </div>
-                        
-                        <Button 
-                          size="sm" 
-                          className="rounded-full"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleAddToCart(item.id);
-                          }}
-                        >
-                          <ShoppingCart className="h-4 w-4 mr-2" />
-                          Add
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          )}
+                    <Button 
+                      size="sm" 
+                      className="rounded-full"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleAddToCart(item.id);
+                      }}
+                    >
+                      <ShoppingCart className="h-4 w-4 mr-2" />
+                      Add
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
         </div>
-      </main>
-      
-      <Footer />
+      )}
     </div>
   );
 };

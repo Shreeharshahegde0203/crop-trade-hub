@@ -7,17 +7,19 @@ import BackButton from "@/components/ui/back-button";
 interface PageLayoutProps {
   children: ReactNode;
   showBackButton?: boolean;
+  showNavbar?: boolean;
   className?: string;
 }
 
 const PageLayout = ({ 
   children, 
-  showBackButton = true, 
+  showBackButton = true,
+  showNavbar = true,
   className = ""
 }: PageLayoutProps) => {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      {showNavbar && <Navbar />}
       
       <main className={`flex-1 container mx-auto px-4 py-6 ${className}`}>
         {showBackButton && (
