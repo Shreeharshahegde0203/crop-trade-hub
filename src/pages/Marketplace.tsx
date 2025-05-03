@@ -12,12 +12,12 @@ const Marketplace = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const navigate = useNavigate();
   
-  // Categories with proper, reliable images - added machinery section
+  // Categories with updated, reliable image URLs
   const categories = [
     {
       id: 'crops',
       title: 'Crops & Seeds',
-      image: 'https://images.unsplash.com/photo-1587825045005-c9a0a2e74d59?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
+      image: 'https://images.unsplash.com/photo-1587825045005-c9a0a2e74d59?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
       description: 'Browse high-quality agricultural crops and seeds',
       path: '/marketplace/crops'
     },
@@ -31,7 +31,7 @@ const Marketplace = () => {
     {
       id: 'courses',
       title: 'Agricultural Courses',
-      image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
+      image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
       description: 'Learn agricultural techniques and best practices',
       path: '/marketplace/courses'
     }
@@ -76,7 +76,8 @@ const Marketplace = () => {
                           loading="lazy"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
-                            target.src = 'https://via.placeholder.com/400x240?text=Agricultural+Image';
+                            target.src = 'https://via.placeholder.com/400x240?text=Agricultural+Category';
+                            console.log(`Category image failed to load: ${category.image}`);
                           }}
                         />
                       </div>

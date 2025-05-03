@@ -1,4 +1,3 @@
-
 // Mock location prices data - in a real app, this would come from an API
 export const locationPrices = {
   wheat: {
@@ -199,27 +198,27 @@ export const fetchSellersForCrop = (crop: string, location?: string) => {
 
 // Get crop image URL based on crop type with high-quality images
 export const getCropImageUrl = (crop: string | undefined): string => {
-  if (!crop) return "";
+  if (!crop) return "https://via.placeholder.com/400x300?text=Agricultural+Product";
   
   const cropImageMap: { [key: string]: string } = {
-    wheat: "1567011345516-38d7d8a8b99a", // HD wheat image
-    rice: "1536304993881-ff6e9eefa2a6", // HD rice image
-    maize: "1551754655-cd27e38d2076", // HD maize image
-    sugarcane: "1598194152354-f1b34096d693", // HD sugarcane image
-    cotton: "1504823601969-910f9e335d3e", // HD cotton image
-    pulses: "1515543904379-3d757abe5d6f", // HD pulses image
-    vegetables: "1619566636116-adf9d1fc4a8c", // HD mixed vegetables
-    potatoes: "1518977676601-b53e82ced655", // HD potatoes
-    tomatoes: "1582284953400-846735253d74", // HD tomatoes
-    onions: "1518977676601-b53e82ced655", // HD onions
-    mustard: "1527847263472-aa17d36f95cc", // HD mustard
-    jute: "1532413976585-770974a9f175", // HD jute
-    turmeric: "1615485500996-471585eb763e", // HD turmeric
-    tea: "1524778877502-96b0cce4385d", // HD tea
-    coffee: "1447933601403-0c6e1e064eb2" // HD coffee
+    wheat: "https://images.unsplash.com/photo-1567011345736-38d6f4e06f98?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    rice: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    maize: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    sugarcane: "https://images.unsplash.com/photo-1598194152354-f1b9e5d1e1e5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    cotton: "https://images.unsplash.com/photo-1504823601969-910f9e335d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    pulses: "https://images.unsplash.com/photo-1515543904379-3d757abe5d6f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    vegetables: "https://images.unsplash.com/photo-1619566636858-adf3a53e1f1e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    potatoes: "https://images.unsplash.com/photo-1518977676601-b53e82ced655?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    tomatoes: "https://images.unsplash.com/photo-1582284147056-58a585fe9814?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    onions: "https://images.unsplash.com/photo-1508747704381-70b16f7b30bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    mustard: "https://images.unsplash.com/photo-1527847263472-aa17d36f95cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    jute: "https://images.unsplash.com/photo-1532413976585-770974a9f175?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    turmeric: "https://images.unsplash.com/photo-1615485500996-471585eb763e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    tea: "https://images.unsplash.com/photo-1524778877502-96b0cce4385d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    coffee: "https://images.unsplash.com/photo-1447933601403-0c6e1e064eb2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
   };
   
-  return `https://images.unsplash.com/photo-${cropImageMap[crop] || cropImageMap.wheat}`;
+  return cropImageMap[crop] || "https://via.placeholder.com/400x300?text=Agricultural+Product";
 };
 
 // Check if crop meets minimum quantity requirement

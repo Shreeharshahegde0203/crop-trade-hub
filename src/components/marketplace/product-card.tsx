@@ -52,12 +52,22 @@ export const ProductCard = ({ product }: { product: ProductProps }) => {
   
   const handleImageError = () => {
     setImageError(true);
+    console.log(`Image failed to load: ${product.image}`);
   };
 
-  const getFullImageUrl = (url: string) => {
-    if (url.includes('?')) return url;
+  // Improve image URL handling
+  const getFullImageUrl = (url: string): string => {
+    // If the URL is already a placeholder, just return it
+    if (url.includes('placeholder.com') || url.includes('via.placeholder')) {
+      return url;
+    }
     
-    return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
+    // If it's an Unsplash URL but missing parameters
+    if (url.includes('unsplash.com/photo-') && !url.includes('?')) {
+      return `${url}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`;
+    }
+    
+    return url;
   };
 
   // Generate rating stars

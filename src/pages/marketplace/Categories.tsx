@@ -6,6 +6,7 @@ import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
 import BackButton from "@/components/ui/back-button";
 import { Wheat, BookOpen, Tractor } from "lucide-react";
+import { useState } from "react";
 
 interface CategoryProps {
   title: string;
@@ -63,6 +64,13 @@ const categories: CategoryProps[] = [
 ];
 
 const Categories = () => {
+  const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
+
+  const handleImageError = (title: string) => {
+    setImageErrors(prev => ({...prev, [title]: true}));
+    console.log(`Category image failed to load for: ${title}`);
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -92,9 +100,13 @@ const Categories = () => {
                 <Card className="overflow-hidden h-full hover:shadow-lg transition-shadow duration-300">
                   <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                     <img
-                      src={category.image}
+                      src={imageErrors[category.title] 
+                        ? `https://via.placeholder.com/400x300?text=${encodeURIComponent(category.title)}` 
+                        : category.image}
                       alt={category.title}
                       className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
+                      onError={() => handleImageError(category.title)}
+                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                       <div className="bg-white/90 backdrop-blur-sm p-3 rounded-full text-primary">
