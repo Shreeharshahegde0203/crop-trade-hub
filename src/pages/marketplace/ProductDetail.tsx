@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
@@ -35,6 +34,7 @@ import { ProductProps } from "@/components/marketplace/product-card";
 import { getMinimumQuantity, checkMinimumQuantity } from "@/utils/cropUtils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SellerCard } from "@/components/marketplace/seller-card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 // Define the product sellers data model
 interface SellerOffer {
@@ -223,11 +223,14 @@ const ProductDetail = () => {
   });
   
   // New state for seller comparison feature
-  const [showSellerComparison, setShowSellerComparison] = useState(true);
+  const [showSellerComparison, setShowSellerComparison] = useState(false);
   const [sortCriteria, setSortCriteria] = useState<string>("price-low");
   const [selectedSeller, setSelectedSeller] = useState<string | null>(null);
   const [sellers, setSellers] = useState<SellerOffer[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // New state for login dialog
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
   
   const product = products.find(p => p.id === productId);
   
@@ -381,6 +384,12 @@ const ProductDetail = () => {
   
   const handleBuyNow = () => {
     if (!checkMinimumQuantityRequirement()) {
+      return;
+    }
+    
+    // Check if user is logged in
+    if (!userData.isLoggedIn) {
+      setShowLoginDialog(true);
       return;
     }
     
@@ -565,9 +574,9 @@ const ProductDetail = () => {
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Button 
                       className={`flex-1 ${showSellerComparison ? "bg-primary/80" : ""}`}
-                      onClick={() => setShowSellerComparison(true)}
+                      onClick={() => setShowSellerComparison(!showSellerComparison)}
                     >
-                      Compare Sellers
+                      {showSellerComparison ? "Hide Sellers" : "Compare Sellers"}
                     </Button>
                     
                     <Button 
@@ -772,6 +781,31 @@ const ProductDetail = () => {
       </main>
       
       <Footer />
+      
+      {/* Login Dialog */}
+      <Dialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sign in Required</DialogTitle>
+            <DialogDescription>
+              You need to be signed in to place an order. Please sign in or create an account.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4 py-4">
+            <Button onClick={handleLogin} className="w-full">
+              Sign In
+            </Button>
+            <Button onClick={handleSignup} variant="outline" className="w-full">
+              Create Account
+            </Button>
+          </div>
+          <DialogFooter className="sm:justify-end">
+            <Button variant="ghost" onClick={() => setShowLoginDialog(false)}>
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
