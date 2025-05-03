@@ -487,6 +487,16 @@ const ProductDetail = () => {
     setShowBuyForm(true);
   };
   
+  const handleLogin = () => {
+    setShowLoginDialog(false);
+    navigate("/login");
+  };
+  
+  const handleSignup = () => {
+    setShowLoginDialog(false);
+    navigate("/signup");
+  };
+  
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
