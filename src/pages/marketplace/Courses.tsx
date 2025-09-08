@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
@@ -7,137 +7,31 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { BookOpen, Clock, Award, ShoppingCart } from "lucide-react";
+import { BookOpen, Clock, Award, ShoppingCart, Play, ExternalLink, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
-// Course interface
+// Course interface matching database schema
 interface Course {
   id: string;
   title: string;
   description: string;
   duration: string;
   price: number;
-  image: string;
+  image_url: string;
+  video_url?: string;
+  youtube_playlist?: string;
   syllabus: string[];
-  schedule: "Self-paced" | "Live";
+  schedule: string;
   certification: string;
+  instructor_name?: string;
+  instructor_bio?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-// Sample courses data
-const coursesData: Course[] = [
-  {
-    id: "organic-farming",
-    title: "Organic Farming Basics",
-    description: "Learn the fundamentals of organic farming and sustainable agriculture practices.",
-    duration: "3 months",
-    price: 5000,
-    image: "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad",
-    syllabus: [
-      "Introduction to Organic Farming",
-      "Soil Health Management",
-      "Natural Pest Control",
-      "Crop Rotation Techniques",
-      "Composting and Organic Fertilizers",
-      "Certification Requirements"
-    ],
-    schedule: "Self-paced",
-    certification: "Certificate of Completion from AgriLink Academy"
-  },
-  {
-    id: "agritech-iot",
-    title: "AgriTech & IoT in Farming",
-    description: "Explore cutting-edge technologies and IoT applications in modern farming.",
-    duration: "6 months",
-    price: 10000,
-    image: "https://images.unsplash.com/photo-1586528116493-ce4c9d733638",
-    syllabus: [
-      "Introduction to AgriTech",
-      "IoT Sensors in Agriculture",
-      "Data Collection and Analysis",
-      "Smart Irrigation Systems",
-      "Drones in Agriculture",
-      "AI and Machine Learning Applications",
-      "Implementing Tech Solutions on Your Farm"
-    ],
-    schedule: "Live",
-    certification: "Professional Certificate in Agricultural Technology"
-  },
-  {
-    id: "irrigation-techniques",
-    title: "Smart Irrigation Techniques",
-    description: "Master water-efficient irrigation methods to optimize crop yield and reduce water usage.",
-    duration: "2 months",
-    price: 3500,
-    image: "https://images.unsplash.com/photo-1439127989242-c3749a012eac",
-    syllabus: [
-      "Water Management Fundamentals",
-      "Drip Irrigation Systems",
-      "Sprinkler System Design",
-      "Soil Moisture Monitoring",
-      "Weather-based Irrigation Scheduling",
-      "Water Conservation Strategies"
-    ],
-    schedule: "Self-paced",
-    certification: "Specialized Certificate in Irrigation Management"
-  },
-  {
-    id: "crop-disease",
-    title: "Crop Disease Management",
-    description: "Learn to identify, prevent, and treat common crop diseases to protect your harvest.",
-    duration: "4 months",
-    price: 7000,
-    image: "https://images.unsplash.com/photo-1514199771599-930c59b075c3",
-    syllabus: [
-      "Disease Identification Techniques",
-      "Preventive Measures",
-      "Organic Treatment Methods",
-      "Chemical Controls",
-      "Integrated Pest Management",
-      "Case Studies and Field Applications"
-    ],
-    schedule: "Live",
-    certification: "Expert Certificate in Plant Pathology and Management"
-  },
-  {
-    id: "dairy-poultry",
-    title: "Dairy & Poultry Management",
-    description: "Comprehensive training on managing dairy and poultry operations efficiently.",
-    duration: "5 months",
-    price: 6500,
-    image: "https://images.unsplash.com/photo-1500595046743-cd271d694e30",
-    syllabus: [
-      "Dairy Farm Setup and Management",
-      "Poultry Housing Systems",
-      "Animal Nutrition",
-      "Health Management",
-      "Breeding Techniques",
-      "Product Processing and Marketing",
-      "Record Keeping and Financial Management"
-    ],
-    schedule: "Live",
-    certification: "Professional Certificate in Livestock Management"
-  },
-  {
-    id: "precision-agriculture",
-    title: "Precision Agriculture",
-    description: "Advanced techniques for optimizing inputs and maximizing yield through precision farming.",
-    duration: "8 months",
-    price: 12000,
-    image: "https://images.unsplash.com/photo-1625246333195-78d73c5207fd",
-    syllabus: [
-      "Introduction to Precision Agriculture",
-      "GPS and GIS Applications",
-      "Variable Rate Technology",
-      "Remote Sensing",
-      "Yield Mapping",
-      "Precision Irrigation",
-      "Economic Analysis and ROI",
-      "Future Trends in Precision Farming"
-    ],
-    schedule: "Live",
-    certification: "Advanced Diploma in Precision Agricultural Technologies"
-  }
-];
+// Remove static data - we'll fetch from database
 
 // Enrollment form interface
 interface EnrollmentForm {
@@ -150,6 +44,9 @@ interface EnrollmentForm {
 const Courses = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [showEnrollForm, setShowEnrollForm] = useState(false);
   const [enrollmentForm, setEnrollmentForm] = useState<EnrollmentForm>({
@@ -158,6 +55,31 @@ const Courses = () => {
     paymentMethod: "upi",
     contactNumber: ""
   });
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  const fetchCourses = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('courses')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setCourses(data || []);
+    } catch (error) {
+      console.error('Error fetching courses:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load courses. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
@@ -178,18 +100,58 @@ const Courses = () => {
     }));
   };
 
-  const handleSubmitEnrollment = (e: React.FormEvent) => {
+  const handleSubmitEnrollment = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // This would connect to backend in a real implementation
-    toast({
-      title: "Enrollment Successful!",
-      description: `You've enrolled in "${selectedCourse?.title}". Check your email for course access details.`
-    });
-    
-    setShowEnrollForm(false);
-    // Navigate back to courses list
-    setSelectedCourse(null);
+    if (!user) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to enroll in courses.",
+        variant: "destructive",
+      });
+      navigate("/login");
+      return;
+    }
+
+    if (!selectedCourse) return;
+
+    try {
+      const { error } = await supabase
+        .from('course_enrollments')
+        .insert({
+          user_id: user.id,
+          course_id: selectedCourse.id,
+          payment_method: enrollmentForm.paymentMethod,
+          amount_paid: selectedCourse.price,
+        });
+
+      if (error) throw error;
+
+      // Create notification for successful enrollment
+      await supabase
+        .from('notifications')
+        .insert({
+          user_id: user.id,
+          title: 'Course Enrollment Successful',
+          message: `You've successfully enrolled in "${selectedCourse.title}". Access details will be sent to your email.`,
+          type: 'success',
+        });
+
+      toast({
+        title: "Enrollment Successful!",
+        description: `You've enrolled in "${selectedCourse.title}". Check your email for course access details.`
+      });
+      
+      setShowEnrollForm(false);
+      setSelectedCourse(null);
+    } catch (error) {
+      console.error('Error enrolling in course:', error);
+      toast({
+        title: "Enrollment failed",
+        description: "There was an error processing your enrollment. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -210,7 +172,23 @@ const Courses = () => {
           {!selectedCourse ? (
             // Courses grid view
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-              {coursesData.map((course) => (
+              {loading ? (
+                Array(6).fill(0).map((_, i) => (
+                  <Card key={i} className="overflow-hidden">
+                    <div className="aspect-video bg-muted animate-pulse" />
+                    <CardContent className="p-6">
+                      <div className="h-6 bg-muted rounded mb-2 animate-pulse" />
+                      <div className="h-4 bg-muted rounded mb-4 animate-pulse" />
+                      <div className="h-4 bg-muted rounded w-1/2 animate-pulse" />
+                    </CardContent>
+                  </Card>
+                ))
+              ) : courses.length === 0 ? (
+                <div className="col-span-full text-center py-12">
+                  <p className="text-muted-foreground">No courses available at the moment.</p>
+                </div>
+              ) : (
+                courses.map((course) => (
                 <Card 
                   key={course.id} 
                   className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full flex flex-col"
@@ -218,13 +196,21 @@ const Courses = () => {
                 >
                   <div className="relative aspect-video overflow-hidden bg-muted">
                     <img
-                      src={course.image}
+                      src={course.image_url}
                       alt={course.title}
                       className="object-cover w-full h-full"
+                      onError={(e) => {
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+                      }}
                     />
                     <Badge className="absolute top-3 right-3 bg-primary/90 backdrop-blur-sm">
                       {course.schedule}
                     </Badge>
+                    {course.video_url && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                        <Play className="h-12 w-12 text-white" />
+                      </div>
+                    )}
                   </div>
                   
                   <CardContent className="flex flex-col flex-grow p-6">
@@ -247,7 +233,8 @@ const Courses = () => {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                ))
+              )}
             </div>
           ) : (
             // Course detail view
@@ -256,9 +243,12 @@ const Courses = () => {
                 <div className="bg-card rounded-lg border shadow-sm overflow-hidden">
                   <div className="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden">
                     <img 
-                      src={selectedCourse.image} 
+                      src={selectedCourse.image_url} 
                       alt={selectedCourse.title}
                       className="object-cover w-full h-full"
+                      onError={(e) => {
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+                      }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
                       <div className="p-6 text-white">
@@ -273,9 +263,25 @@ const Courses = () => {
                             <Award className="h-4 w-4" />
                             <span>Certification</span>
                           </div>
+                          {selectedCourse.instructor_name && (
+                            <div className="flex items-center gap-1">
+                              <User className="h-4 w-4" />
+                              <span>{selectedCourse.instructor_name}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
+                    {selectedCourse.video_url && (
+                      <Button
+                        className="absolute top-4 right-4"
+                        size="sm"
+                        onClick={() => window.open(selectedCourse.video_url, '_blank')}
+                      >
+                        <Play className="mr-2 h-4 w-4" />
+                        Watch Intro
+                      </Button>
+                    )}
                   </div>
                   
                   <div className="p-6">
@@ -284,6 +290,9 @@ const Courses = () => {
                         <TabsTrigger value="about">About</TabsTrigger>
                         <TabsTrigger value="syllabus">Course Syllabus</TabsTrigger>
                         <TabsTrigger value="certification">Certification</TabsTrigger>
+                        {selectedCourse.youtube_playlist && (
+                          <TabsTrigger value="videos">Videos</TabsTrigger>
+                        )}
                       </TabsList>
                       
                       <TabsContent value="about" className="space-y-4">
@@ -308,6 +317,16 @@ const Courses = () => {
                             <p className="text-xl font-bold">₹{selectedCourse.price.toLocaleString()}</p>
                           </div>
                         </div>
+                        
+                        {selectedCourse.instructor_name && (
+                          <div className="mt-4 p-4 bg-muted/50 rounded-lg">
+                            <h4 className="font-semibold mb-2">Instructor</h4>
+                            <p className="font-medium">{selectedCourse.instructor_name}</p>
+                            {selectedCourse.instructor_bio && (
+                              <p className="text-sm text-muted-foreground mt-1">{selectedCourse.instructor_bio}</p>
+                            )}
+                          </div>
+                        )}
                       </TabsContent>
                       
                       <TabsContent value="syllabus">
@@ -335,6 +354,31 @@ const Courses = () => {
                           </div>
                         </div>
                       </TabsContent>
+                      
+                      {selectedCourse.youtube_playlist && (
+                        <TabsContent value="videos">
+                          <div className="space-y-4">
+                            <h3 className="text-xl font-semibold mb-4">Course Videos</h3>
+                            <div className="bg-muted p-4 rounded-lg">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-medium">YouTube Playlist</p>
+                                  <p className="text-sm text-muted-foreground">
+                                    Access the complete video series for this course
+                                  </p>
+                                </div>
+                                <Button
+                                  onClick={() => window.open(selectedCourse.youtube_playlist, '_blank')}
+                                  className="flex items-center gap-2"
+                                >
+                                  <ExternalLink className="h-4 w-4" />
+                                  Open Playlist
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        </TabsContent>
+                      )}
                     </Tabs>
                     
                     <div className="flex justify-between items-center mt-8 pt-4 border-t">

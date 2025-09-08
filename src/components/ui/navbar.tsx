@@ -4,7 +4,9 @@ import { ShoppingCart, User, Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
+import { APMCPriceWidget } from "@/components/marketplace/APMCPriceWidget";
 
 interface NavbarProps {
   onCartClick?: () => void;
@@ -13,16 +15,10 @@ interface NavbarProps {
 const Navbar = ({ onCartClick }: NavbarProps) => {
   const isMobile = useIsMobile();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showPrices, setShowPrices] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { toast } = useToast();
-  
-  // Mock user data - MODIFIED to be initially logged out
-  const [user, setUser] = useState({
-    isLoggedIn: false,
-    name: "Raj Kumar",
-    avatar: "https://i.pravatar.cc/150?img=68"
-  });
+  const { user, signOut } = useAuth();
   
   const isActive = (path: string) => {
     return location.pathname === path;
@@ -32,19 +28,11 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
-  const handleLogout = () => {
-    // In a real app, this would call an auth service logout
-    setUser({...user, isLoggedIn: false});
-    
-    toast({
-      title: "Logged out successfully",
-      description: "You have been logged out of your account",
-    });
-    // Redirect to home page after logout
+  const handleLogout = async () => {
+    await signOut();
     navigate("/");
   };
   
-  // Update this function to redirect to login page instead of auto-login
   const handleLogin = () => {
     navigate("/login");
   };
@@ -104,8 +92,28 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
           </Link>
         </nav>
         
-        {/* Actions (Cart, Profile) */}
-        <div className="flex items-center gap-4">
+        {/* Actions (Prices, Notifications, Cart, Profile) */}
+        <div className="flex items-center gap-2">
+          {/* APMC Prices Widget */}
+          <div className="relative">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => setShowPrices(!showPrices)}
+              className="text-xs"
+            >
+              Market Prices
+            </Button>
+            {showPrices && (
+              <div className="absolute right-0 top-full mt-2 z-50">
+                <APMCPriceWidget compact />
+              </div>
+            )}
+          </div>
+
+          {/* Notifications */}
+          <NotificationCenter />
+          
           <Button 
             variant="ghost" 
             size="icon" 
@@ -115,24 +123,20 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
             <ShoppingCart className="h-5 w-5" />
           </Button>
           
-          {user.isLoggedIn ? (
+          {user ? (
             <div className="flex items-center gap-2">
               <Link to="/settings">
                 <div className="flex items-center gap-2">
                   <div className="hidden md:block text-right">
                     <p className="text-sm font-medium leading-none">
-                      {user.name}
+                      {user.email}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       My Account
                     </p>
                   </div>
-                  <div className="h-8 w-8 rounded-full overflow-hidden">
-                    <img
-                      src={user.avatar}
-                      alt="User"
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="h-8 w-8 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center">
+                    <User className="h-4 w-4 text-primary" />
                   </div>
                 </div>
               </Link>
@@ -234,7 +238,7 @@ const Navbar = ({ onCartClick }: NavbarProps) => {
               Order Status
             </Link>
             
-            {user.isLoggedIn && (
+            {user && (
               <button
                 className="text-sm font-medium p-2 rounded-md transition-colors text-left flex items-center gap-2 text-red-500 hover:bg-red-50"
                 onClick={() => {
