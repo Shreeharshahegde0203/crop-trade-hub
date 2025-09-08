@@ -14,7 +14,327 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      apmc_prices: {
+        Row: {
+          commodity: string
+          created_at: string | null
+          date: string
+          id: string
+          market: string
+          max_price: number
+          min_price: number
+          modal_price: number
+          state: string
+        }
+        Insert: {
+          commodity: string
+          created_at?: string | null
+          date: string
+          id?: string
+          market: string
+          max_price: number
+          min_price: number
+          modal_price: number
+          state: string
+        }
+        Update: {
+          commodity?: string
+          created_at?: string | null
+          date?: string
+          id?: string
+          market?: string
+          max_price?: number
+          min_price?: number
+          modal_price?: number
+          state?: string
+        }
+        Relationships: []
+      }
+      course_enrollments: {
+        Row: {
+          amount_paid: number
+          course_id: string
+          created_at: string | null
+          enrollment_date: string | null
+          id: string
+          payment_method: string
+          progress: number | null
+          status: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_paid: number
+          course_id: string
+          created_at?: string | null
+          enrollment_date?: string | null
+          id?: string
+          payment_method: string
+          progress?: number | null
+          status?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_paid?: number
+          course_id?: string
+          created_at?: string | null
+          enrollment_date?: string | null
+          id?: string
+          payment_method?: string
+          progress?: number | null
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_enrollments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          certification: string | null
+          created_at: string | null
+          description: string
+          duration: string
+          id: string
+          image_url: string | null
+          instructor_bio: string | null
+          instructor_name: string | null
+          price: number
+          schedule: string
+          syllabus: string[] | null
+          title: string
+          updated_at: string | null
+          video_url: string | null
+          youtube_playlist: string | null
+        }
+        Insert: {
+          certification?: string | null
+          created_at?: string | null
+          description: string
+          duration: string
+          id?: string
+          image_url?: string | null
+          instructor_bio?: string | null
+          instructor_name?: string | null
+          price: number
+          schedule?: string
+          syllabus?: string[] | null
+          title: string
+          updated_at?: string | null
+          video_url?: string | null
+          youtube_playlist?: string | null
+        }
+        Update: {
+          certification?: string | null
+          created_at?: string | null
+          description?: string
+          duration?: string
+          id?: string
+          image_url?: string | null
+          instructor_bio?: string | null
+          instructor_name?: string | null
+          price?: number
+          schedule?: string
+          syllabus?: string[] | null
+          title?: string
+          updated_at?: string | null
+          video_url?: string | null
+          youtube_playlist?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          message: string
+          related_order_id: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          message: string
+          related_order_id?: string | null
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          related_order_id?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_related_order_id_fkey"
+            columns: ["related_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string | null
+          delivery_address: string
+          estimated_delivery: string | null
+          id: string
+          payment_method: string
+          phone: string
+          pincode: string
+          product_id: string
+          quantity: number
+          seller_id: string
+          status: string
+          total_amount: number
+          unit_price: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          delivery_address: string
+          estimated_delivery?: string | null
+          id?: string
+          payment_method: string
+          phone: string
+          pincode: string
+          product_id: string
+          quantity: number
+          seller_id: string
+          status?: string
+          total_amount: number
+          unit_price: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          delivery_address?: string
+          estimated_delivery?: string | null
+          id?: string
+          payment_method?: string
+          phone?: string
+          pincode?: string
+          product_id?: string
+          quantity?: number
+          seller_id?: string
+          status?: string
+          total_amount?: number
+          unit_price?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          available_quantity: number
+          category: string
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          location: string | null
+          name: string
+          price: number
+          seller_id: string | null
+          unit: string
+          updated_at: string | null
+        }
+        Insert: {
+          available_quantity?: number
+          category: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          name: string
+          price: number
+          seller_id?: string | null
+          unit?: string
+          updated_at?: string | null
+        }
+        Update: {
+          available_quantity?: number
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          name?: string
+          price?: number
+          seller_id?: string | null
+          unit?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          address: string | null
+          created_at: string | null
+          first_name: string | null
+          id: string
+          last_name: string | null
+          phone: string | null
+          pincode: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string | null
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          pincode?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string | null
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          pincode?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
