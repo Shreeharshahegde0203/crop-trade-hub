@@ -15,13 +15,17 @@ jobs:
           sparse-checkout: |
             /tula/
             /Tula-0.1.apk
-            /Tula-0.2.apk
+            /Tula-0.3.apk
           sparse-checkout-cone-mode: false
-      - run: python3 tula/build.py
+      - run: |
+          python3 tula/build.py
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt" dump xmltree Tula-0.3.apk res/xml/expense_info.xml
+          "$bt/aapt" dump xmltree Tula-0.3.apk AndroidManifest.xml | grep -E 'Tula|ExpenseWidget|APPWIDGET_UPDATE|appwidget.provider'
       - name: Save verified package on download branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --sparse -f Tula-0.2.apk
-          git commit -m 'Save signed Tula 0.2 test package [skip ci]'
+          git add --sparse -f Tula-0.3.apk
+          git commit -m 'Save signed Tula 0.3 test package [skip ci]'
           git push origin HEAD:refs/heads/tula-download
