@@ -50,7 +50,7 @@ function backStep(){
 function changeView(i){if(i!==view){trail.push(snapshot());if(trail.length>12)trail.shift();view=i;chosen=-1;focusDay=0;render()}}
 function widgetExpense(){
  if(!($('box').open&&$('amt')&&category!==names.length))entry(0)
- $('amt').focus()
+ const a=$('amt');if(a){a.focus();a.click();requestAnimationFrame(()=>a.focus())}
 }
 
 function fail(t){$('err').textContent=t}
@@ -247,7 +247,7 @@ function catIcon(i){return outlineIcon(catKeys[i])}
 let category=-1,sub=-1,expensePage=0
 function entry(k=0){
 pop('Add transaction','<div class=tab><button class="'+(!k?'sel':'')+'" onclick="switchKind(0)">Expense</button><button class="'+(k?'sel':'')+'" onclick="switchKind(1)">Income</button><button onclick="act(2)">Transfer</button></div><input type=number inputmode=decimal id=amt placeholder="₹ 0.00" style="font-size:28px;background:none"><div id=chooser></div><input id=desc placeholder="Note or merchant"><div class=row><select id=acc onchange="syncPay()">'+acct.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select><select id=pay onchange="syncAcct()"><option>UPI</option><option>Cash</option><option>Card</option><option>Bank</option></select></div><input type=date id=when value="'+today+'" max="'+today+'"><button class="gold full" onclick="save()">Save transaction</button>')
-expensePage=0;selectCat(k?names.length:-1)}
+if(!k)try{const la=localStorage.getItem('tula_last_acc'),lp=localStorage.getItem('tula_last_pay');if(la&&acct.includes(la))$('acc').value=la;if(lp)$('pay').value=lp}catch(e){}expensePage=0;selectCat(k?names.length:-1)}
 function switchKind(k){let data=['amt','desc','acc','pay','when'].map(id=>$(id).value);entry(k);['amt','desc','acc','pay','when'].forEach((id,i)=>$(id).value=data[i])}
 function selectCat(i){
 category=i;sub=-1;let a=catalog[i],html=''

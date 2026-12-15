@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as td:
  for p in ('assets','res/drawable-nodpi','classes'): Path(p).mkdir(parents=True)
  shutil.copy(root/'tula/index.html','assets/index.html')
  Path('res/drawable-nodpi/tula.png').write_bytes(zipfile.ZipFile(root/'Tula-0.1.apk').read('res/drawable/tula.png'))
- Path('AndroidManifest.xml').write_text("""<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.tula.money" android:versionCode="3" android:versionName="0.3">
+ Path('AndroidManifest.xml').write_text("""<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.tula.money" android:versionCode="4" android:versionName="0.4">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <application android:allowBackup="false" android:label="Tula" android:enableOnBackInvokedCallback="true" android:icon="@drawable/tula" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
  <receiver android:name=".ExpenseWidget" android:label="Add expense" android:icon="@drawable/expense_mark" android:exported="false">
@@ -30,10 +30,12 @@ with tempfile.TemporaryDirectory() as td:
  android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="2dp"
  android:contentDescription="Add expense" android:src="@drawable/expense_mark"/>""")
  Path('res/drawable/expense_mark.xml').write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
- <path android:fillColor="#101113" android:strokeColor="#393736" android:strokeWidth="1" android:pathData="M18,1H46Q63,1 63,18V46Q63,63 46,63H18Q1,63 1,46V18Q1,1 18,1Z"/>
- <path android:strokeColor="#E9D5B1" android:strokeWidth="3" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M15,25V23Q15,20 18,19L39,13V23M46,30V26Q46,23 43,23H18Q15,23 15,26V42Q15,46 19,46H30M21,30H30"/>
- <path android:fillColor="#E9C78F" android:pathData="M55,43A12,12 0,1 1,31,43A12,12 0,1 1,55,43Z"/>
- <path android:strokeColor="#151515" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M37,43H49M43,37V49"/>
+ <path android:fillColor="#1C1E21" android:strokeColor="#2E3136" android:strokeWidth="1" android:pathData="M16,1H48Q63,1 63,16V48Q63,63 48,63H16Q1,63 1,48V16Q1,1 16,1Z"/>
+ <path android:fillColor="#D68A24" android:pathData="M21,14L49,19Q52,19.5 51.5,22.5L46.5,51Q46,54 43,53.5L18,49Q15,48.5 15.5,45.5L21,14Z"/>
+ <path android:fillColor="#FFF4E0" android:pathData="M18,10L47,15L41.5,47L37.5,44.5L33.5,47.5L29.5,44L25.5,47L21.5,43.5L17,46.5L12,43.5L18,10Z"/>
+ <path android:strokeColor="#7D451B" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M21,17L32,19M19.5,24L40,27.5M18.5,29.5L34,32M37.5,32.5L40.5,33M17.5,35L30,37M36.5,38L39.5,38.5M16.5,40.5L32,43"/>
+ <path android:fillColor="#F7B224" android:pathData="M52,44A10,10 0,1 1,32,44A10,10 0,1 1,52,44Z"/>
+ <path android:strokeColor="#5A2D0C" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M39,39.5H46M39,42.8H46M42,39.5A2.5,2.5 0,0 1,42,44.5H39.2L44.5,49.5"/>
  </vector>""")
  Path('ExpenseWidget.java').write_text("""package in.tula.money;
 import android.app.PendingIntent;
@@ -57,19 +59,33 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.*;
 import android.widget.*;
 import org.json.JSONObject;
 public final class Main extends Activity {
  private WebView web;
  private boolean loaded, pending, navigating;
+ private long lastBack;
  private void handleIntent(Intent intent){
   if("in.tula.money.EXPENSE".equals(intent.getAction())){
-   intent.setAction(Intent.ACTION_MAIN);pending=true;deliver();
+   intent.setAction(Intent.ACTION_MAIN);pending=true;
+   getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE|WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+   deliver();
   }
  }
  private void deliver(){
-  if(loaded&&pending){pending=false;web.evaluateJavascript("widgetExpense()",null);}
+  if(loaded&&pending){
+   pending=false;
+   web.requestFocus();
+   web.evaluateJavascript("widgetExpense()",v->{
+    web.postDelayed(()->{
+     InputMethodManager imm=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+     if(imm!=null){web.requestFocus();imm.showSoftInput(web,InputMethodManager.SHOW_IMPLICIT);}
+    },120);
+   });
+  }
  }
  @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);handleIntent(i);}
  @Override public void onBackPressed(){stepBack();}
@@ -79,7 +95,11 @@ public final class Main extends Activity {
   navigating=true;
   web.evaluateJavascript("typeof backStep==='function' && backStep()",r->{
    navigating=false;
-   if(!"true".equals(r))finish();
+   if(!"true".equals(r)){
+    long now=android.os.SystemClock.uptimeMillis();
+    if(now-lastBack<2000){finish();}
+    else{lastBack=now;Toast.makeText(this,"Press back again to exit",Toast.LENGTH_SHORT).show();}
+   }
   });
  }
  private void installFrame(){
@@ -116,6 +136,8 @@ public final class Main extends Activity {
   super.onCreate(state);
   try{
    web=new WebView(this);
+   web.setFocusable(true);
+   web.setFocusableInTouchMode(true);
    web.setBackgroundColor(0xff101110);
    WebSettings s=web.getSettings();
    s.setJavaScriptEnabled(true);
@@ -158,7 +180,7 @@ public final class Main extends Activity {
  run(bt/'zipalign','-f','4','base.apk','aligned.apk')
  os.environ['TULA_PASS']=secrets.token_hex(24)
  run('keytool','-genkeypair','-keystore','test.p12','-storepass:env','TULA_PASS','-alias','test','-keyalg','RSA','-keysize','2048','-validity','7300','-dname','CN=Tula Offline Test')
- out=root/'Tula-0.3.apk'
+ out=root/'Tula-0.4.apk'
  run(bt/'apksigner','sign','--ks','test.p12','--ks-pass','env:TULA_PASS','--out',out,'aligned.apk')
  run(bt/'apksigner','verify','--verbose',out)
  run(bt/'aapt','dump','badging',out)
