@@ -1,0 +1,41 @@
+name: Tula launch check
+on:
+  push:
+    branches: [tula-download]
+    paths: ['.github/workflows/tula-launch.yml']
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Tula-0.2.apk
+      - name: Install and cold launch twice on API 35
+        shell: bash
+        run: |
+          set -eu
+          sha256sum Tula-0.2.apk
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo setfacl -m u:$USER:rw /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager --install "emulator" "$image" >/dev/null
+          echo no | avdmanager create avd -n tula -k "$image" --force
+          emulator -avd tula -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 > /tmp/boot.log 2>&1 &
+          trap 'adb logcat -d -b crash || true; tail -20 /tmp/boot.log; adb emu kill || true' EXIT
+          timeout 250 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb install Tula-0.2.apk
+          for pass in 1 2; do
+            adb shell am force-stop in.tula.offline
+            adb shell am start -W -n in.tula.offline/.Main
+            sleep 8
+            adb shell pidof in.tula.offline
+            adb shell uiautomator dump /sdcard/ui.xml
+            adb exec-out cat /sdcard/ui.xml > ui.xml
+            python3 -c 'import xml.etree.ElementTree as ET; print([n.get("text") for n in ET.parse("ui.xml").iter() if n.get("text")][:25])'
+            if [ "$pass" = 1 ]; then grep -q 'Save accounts' ui.xml; else grep -Eiq 'History|Insights|Add transaction' ui.xml; fi
+          done
