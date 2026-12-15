@@ -1,0 +1,31 @@
+name: Tula Android test
+on:
+  push:
+    branches: [tula-download]
+    paths: ['tula/build.py', '.github/workflows/tula-android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /tula/
+            /Tula-0.1.apk
+            /Tula-0.4.apk
+          sparse-checkout-cone-mode: false
+      - run: |
+          python3 tula/build.py
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt" dump xmltree Tula-0.4.apk res/xml/expense_info.xml
+          "$bt/aapt" dump xmltree Tula-0.4.apk AndroidManifest.xml | grep -E 'Tula|ExpenseWidget|APPWIDGET_UPDATE|appwidget.provider'
+      - name: Save verified package on download branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --sparse -f Tula-0.4.apk
+          git commit -m 'Save signed Tula 0.4 test package [skip ci]'
+          git push origin HEAD:refs/heads/tula-download
