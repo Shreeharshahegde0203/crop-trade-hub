@@ -2,7 +2,7 @@ name: Tula Android test
 on:
   push:
     branches: [tula-download]
-    paths: ['tula/build.py']
+    paths: ['tula/build.py', '.github/workflows/tula-android.yml']
 permissions:
   contents: write
 jobs:
@@ -15,12 +15,13 @@ jobs:
           sparse-checkout: |
             /tula/
             /Tula-0.1.apk
+            /Tula-0.2.apk
           sparse-checkout-cone-mode: false
       - run: python3 tula/build.py
       - name: Save verified package on download branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f Tula-0.2.apk
+          git add --sparse -f Tula-0.2.apk
           git commit -m 'Save signed Tula 0.2 test package [skip ci]'
           git push origin HEAD:refs/heads/tula-download
